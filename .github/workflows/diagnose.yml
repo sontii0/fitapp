@@ -1,0 +1,42 @@
+name: Diagnose launch
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { api: [28, 34] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+        working-directory: android
+        env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          script: |
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb logcat -c
+            adb shell monkey -p com.sportapp.premium -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb shell pidof com.sportapp.premium > alive.txt || echo DEAD > alive.txt
+            adb logcat -d > full.log
+      - if: always()
+        run: |
+          mkdir /tmp/l; (echo "api ${{ matrix.api }} alive: $(cat alive.txt)"; grep -nE "FATAL|AndroidRuntime|UnsatisfiedLink|SoLoader|ReactNativeJS|Exception|Abort|signal " -A6 full.log | head -150) > /tmp/l/log.txt
+          cd /tmp/l && git init -q -b diag-api${{ matrix.api }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git diag-api${{ matrix.api }}

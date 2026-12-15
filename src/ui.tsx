@@ -11,7 +11,7 @@ export function Glass({ children, style, blur = 28 }: { children: ReactNode; sty
   const target = useContext(BlurTarget);
   return (
     <View style={[s.glass, style]}>
-      <BlurView blurTarget={target} blurMethod="dimezisBlurViewSdk31Plus" intensity={blur} tint="dark" style={StyleSheet.absoluteFill} />
+      {blur > 0 && <BlurView blurTarget={target} blurMethod="dimezisBlurViewSdk31Plus" intensity={blur} tint="dark" style={StyleSheet.absoluteFill} />}
       {children}
     </View>
   );

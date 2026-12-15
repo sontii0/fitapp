@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+        working-directory: android
+        env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
+      - run: |
+          cp android/app/build/outputs/apk/release/app-release.apk FitApp.apk
+          gh release create "build-${{ github.run_number }}" FitApp.apk --title "FitApp build ${{ github.run_number }}" --notes "Android APK (arm64)"
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

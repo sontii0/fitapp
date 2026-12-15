@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { api: [28, 34] }
+      matrix: { api: [34] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,6 @@ jobs:
             adb logcat -d > full.log
       - if: always()
         run: |
-          mkdir /tmp/l; (echo "api ${{ matrix.api }} alive: $(cat alive.txt)"; grep -nE "FATAL|AndroidRuntime|UnsatisfiedLink|SoLoader|ReactNativeJS|Exception|Abort|signal " -A6 full.log | head -150) > /tmp/l/log.txt
+          mkdir /tmp/l; (echo "api ${{ matrix.api }} alive: $(cat alive.txt)"; grep -nE "FATAL EXCEPTION|sportapp|ReactNativeJS|F libc|F DEBUG|backtrace|Fatal signal|UnsatisfiedLink|SoLoader|HermesRuntime|worklets" -A3 full.log | grep -v "Monkey\|Zygote\|CarrierSvc\|RcsProv" | head -120) > /tmp/l/log.txt
           cd /tmp/l && git init -q -b diag-api${{ matrix.api }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git diag-api${{ matrix.api }}

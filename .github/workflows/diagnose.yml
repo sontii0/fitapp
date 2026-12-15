@@ -37,6 +37,6 @@ jobs:
             adb logcat -d > full.log
       - if: always()
         run: |
-          mkdir /tmp/l; (echo "api ${{ matrix.api }} alive: $(cat alive.txt)"; grep -nE "FATAL EXCEPTION|sportapp|ReactNativeJS|F libc|F DEBUG|backtrace|Fatal signal|UnsatisfiedLink|SoLoader|HermesRuntime|worklets" -A3 full.log | grep -v "Monkey\|Zygote\|CarrierSvc\|RcsProv" | head -120) > /tmp/l/log.txt
+          mkdir /tmp/l; echo "alive: $(cat alive.txt)" > /tmp/l/alive.txt; gzip -9 -c full.log > /tmp/l/full.log.gz
           cd /tmp/l && git init -q -b diag-api${{ matrix.api }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git diag-api${{ matrix.api }}

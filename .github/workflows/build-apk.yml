@@ -17,10 +17,16 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - run: set -o pipefail; ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon 2>&1 | tee ../gradle.log
         working-directory: android
+        shell: bash
         env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
       - run: |
           cp android/app/build/outputs/apk/release/app-release.apk FitApp.apk
           gh release create "build-${{ github.run_number }}" FitApp.apk --title "FitApp build ${{ github.run_number }}" --notes "Android APK (arm64)"
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - if: failure()
+        run: |
+          mkdir /tmp/l && (grep -nE "FAILED|error:|e: |What went wrong|Caused by|not found|Could not" -A4 gradle.log | head -120; echo ----; tail -40 gradle.log) > /tmp/l/log.txt
+          cd /tmp/l && git init -q -b buildlog && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git buildlog

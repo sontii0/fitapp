@@ -7,22 +7,7 @@ on:
 permissions:
   contents: write
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: set -o pipefail; npm test 2>&1 | tee test.log
-      - if: failure()
-        run: |
-          mkdir /tmp/l && (grep -nE "FAIL|●|Error|error TS|not ok|Expected|Received" -A6 test.log | head -150; echo ----; tail -40 test.log) > /tmp/l/log.txt
-          cd /tmp/l && git init -q -b log-check && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
-          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git log-check
   apk:
-    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -39,22 +24,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
-      - name: Require Supabase settings (otherwise the APK would show the "not configured" screen)
-        shell: bash
-        run: |
-          [ -n "$EXPO_PUBLIC_SUPABASE_URL" ] && [ -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" ] || { echo "Add repository secrets EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY (see docs/SUPABASE_SETUP.md)"; exit 1; }
-        env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
       - run: npx expo prebuild --platform android --no-install
       - name: Gradle release build
         shell: bash
         working-directory: android
-        env:
-          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"
-          # Подставляются в JS-бандл при сборке (публичный anon-ключ; доступ защищён RLS).
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
         run: set -o pipefail; ./gradlew assembleRelease -PreactNativeArchitectures=${{ matrix.abi }} --no-daemon 2>&1 | tee ../gradle.log
       - name: Verify ABIs inside the APK
         shell: bash

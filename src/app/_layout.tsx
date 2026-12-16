@@ -1,6 +1,7 @@
 import { Jost_400Regular, Jost_500Medium, useFonts } from '@expo-google-fonts/jost';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { ProfileProvider } from '../profile';
 import { c } from '../theme';
 
 export default function RootLayout() {
@@ -9,7 +10,9 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <ProfileProvider>
+        <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: c.bg } }} />
+      </ProfileProvider>
     </>
   );
 }

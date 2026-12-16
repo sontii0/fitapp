@@ -7,7 +7,10 @@ import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition, useAni
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
+import { Redirect, useRouter } from 'expo-router';
 import { nutrition, workout } from '../data/demo';
+import { useProfile } from '../profile';
+import { Avatar } from '../profile/ui';
 import { c } from '../theme';
 import { BlurTarget, Glass, Press, T } from '../ui';
 
@@ -18,6 +21,8 @@ export default function Home() {
   const { width: screen } = useWindowDimensions();
   const w = Math.min(screen, 500);
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { profile, loading } = useProfile();
   const target = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -48,6 +53,8 @@ export default function Home() {
   const glow = useAnimatedStyle(() => ({ opacity: 0.12 + loop.value * 0.2, transform: [{ scale: 1 + loop.value * 0.18 }] }));
   const soon = (name: string) => setNote(`${name}: появится на следующем этапе`);
 
+  if (loading) return null;
+  if (!profile) return <Redirect href="/onboarding" />;
   return (
     <BlurTarget.Provider value={target}>
       <View style={s.screen}>
@@ -64,14 +71,14 @@ export default function Home() {
         <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
           contentContainerStyle={{ width: w, alignSelf: 'center', paddingHorizontal: 18, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, gap: 16 }}>
           <Animated.View entering={enter(0)} style={s.between}>
-            <Press label="Профиль" onPress={() => soon('Профиль')}><Glass style={s.square}><MCI name="spa" size={28} color="#BDBDBB" /></Glass></Press>
+            <Press label="Профиль" onPress={() => router.push('/profile')}><Glass style={s.square}><Avatar i={profile.avatar} size={40} /></Glass></Press>
             <Press label="Уведомления" onPress={() => soon('Уведомления')}>
               <Glass style={s.square}><Ionicons name="notifications-outline" size={24} color={c.text} /><View style={s.dot} /></Glass>
             </Press>
           </Animated.View>
 
           <Animated.View entering={enter(1)} style={{ marginTop: 4, marginBottom: 4 }}>
-            <T style={{ fontSize: w * 0.12, lineHeight: w * 0.15 }}>Привет!</T>
+            <T numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: w * 0.12, lineHeight: w * 0.15 }}>Привет, {profile.name}!</T>
             <T style={{ color: c.muted, fontSize: 17 }}>Готов стать сильнее сегодня?</T>
           </Animated.View>
 

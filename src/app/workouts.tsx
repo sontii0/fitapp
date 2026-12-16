@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Loader } from '../art/Ouroboros';
 import { Backdrop } from '../backdrop';
 import { CATALOG, available, buildPlan, fmtRest } from '../data/exercises';
 import { DAYS, GROUPS, useProfile } from '../profile';
@@ -22,7 +23,7 @@ export default function Workouts() {
   const [q, setQ] = useState('');
   const [mus, setMus] = useState<string | null>(null);
   const [mine, setMine] = useState(true);
-  if (loading) return null;
+  if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
   const { days: plan, notes } = buildPlan(profile);
   const list = CATALOG.filter((e) => (!mus || GROUPS[mus].includes(e.part)) && (!mine || available(e, profile.equipment)) && e.name.toLowerCase().includes(q.trim().toLowerCase()));

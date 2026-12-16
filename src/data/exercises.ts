@@ -125,7 +125,7 @@ export function nextWorkout(p: Profile) {
   const d = days.find((x) => x.day >= today) ?? days[0];
   return {
     label: d.day === today ? 'Тренировка дня' : `Следующая · ${DAYS[d.day]}`, title: 'Full Body',
-    muscles: `Акцент: ${d.accent} • ${d.exercises.length} упражнений`, minutes: d.minutes,
+    muscles: `Акцент: ${d.accent}`, minutes: d.minutes,
     exercises: d.exercises.map((e) => `${e.name} · ${e.sets}×${e.reps}`),
   };
 }

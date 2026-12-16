@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Loader } from '../art/Ouroboros';
 import { Backdrop } from '../backdrop';
 import { useProfile } from '../profile';
 import { GymCard } from '../profile/ui';
@@ -12,7 +13,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { profile, loading } = useProfile();
-  if (loading) return null;
+  if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
   return (
     <Backdrop>

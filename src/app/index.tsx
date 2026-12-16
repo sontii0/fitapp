@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Redirect, useRouter } from 'expo-router';
+import { Loader } from '../art/Ouroboros';
+import { Sisyphus } from '../art/Sisyphus';
 import { nextWorkout } from '../data/exercises';
 import { nutrition } from '../data/demo';
 import { TabBar } from '../tabbar';
@@ -53,7 +55,7 @@ export default function Home() {
   const glow = useAnimatedStyle(() => ({ opacity: 0.12 + loop.value * 0.2, transform: [{ scale: 1 + loop.value * 0.18 }] }));
   const soon = (name: string) => setNote(`${name}: появится на следующем этапе`);
 
-  if (loading) return null;
+  if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
   const wk = nextWorkout(profile);
   return (
@@ -62,8 +64,7 @@ export default function Home() {
         <BlurTargetView ref={target} style={StyleSheet.absoluteFill}>
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
           <View style={{ width: w, alignSelf: 'center' }}>
-            <Animated.Image source={require('../../assets/art/sisyphus.jpg')} entering={FadeIn.delay(300).duration(1800)}
-              style={[s.abs, { right: 0, top: insets.top + w * 0.72, width: w * 0.64, height: w * 0.64 * 890 / 699 }, hero]} />
+            <Sisyphus w={w} top={insets.top + w * 0.72} scroll={scroll} />
           </View>
         </BlurTargetView>
 
@@ -77,7 +78,7 @@ export default function Home() {
           </Animated.View>
 
           <Animated.View entering={enter(1)} style={{ marginTop: 4, marginBottom: 4 }}>
-            <T numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: w * 0.12, lineHeight: w * 0.15 }}>Привет, {profile.name}!</T>
+            <T numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: w * (profile.name.length > 8 ? 0.085 : 0.12), lineHeight: w * 0.15 }}>Привет, {profile.name}!</T>
             <T style={{ color: c.muted, fontSize: 17 }}>Готов стать сильнее сегодня?</T>
           </Animated.View>
 

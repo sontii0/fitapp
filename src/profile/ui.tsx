@@ -31,7 +31,8 @@ export function GymCard({ p }: { p: Profile }) {
         <Avatar i={p.avatar} size={64} />
         <View style={{ flex: 1 }}>
           <T style={{ fontSize: 26 }} numberOfLines={1}>{p.name}</T>
-          <T style={{ color: c.muted }} numberOfLines={1}>@{p.nickname} · {p.age} лет · {p.heightCm} см · {p.weightKg} кг</T>
+          <T style={{ color: c.muted }}>@{p.nickname}</T>
+          <T style={{ color: c.muted, fontSize: 13 }}>{p.age} лет · {p.heightCm} см · {p.weightKg} кг</T>
         </View>
         <View style={s.badge}><T medium style={{ color: c.lime, fontSize: 13 }}>{STATUS[p.experience]}</T></View>
       </View>

@@ -8,14 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Redirect, useRouter } from 'expo-router';
-import { nutrition, workout } from '../data/demo';
+import { nextWorkout } from '../data/exercises';
+import { nutrition } from '../data/demo';
+import { TabBar } from '../tabbar';
 import { useProfile } from '../profile';
 import { Avatar } from '../profile/ui';
 import { c } from '../theme';
 import { BlurTarget, Glass, Press, T } from '../ui';
 
 const enter = (i: number) => FadeInDown.delay(120 + i * 110).duration(700).easing(Easing.out(Easing.cubic));
-const tabs = [['home', 'Главная'], ['barbell-outline', 'Тренировки'], ['restaurant-outline', 'Питание'], ['stats-chart-outline', 'Прогресс'], ['hardware-chip-outline', 'AI-тренер']] as const;
 
 export default function Home() {
   const { width: screen } = useWindowDimensions();
@@ -55,6 +56,7 @@ export default function Home() {
 
   if (loading) return null;
   if (!profile) return <Redirect href="/onboarding" />;
+  const wk = nextWorkout(profile);
   return (
     <BlurTarget.Provider value={target}>
       <View style={s.screen}>
@@ -103,11 +105,11 @@ export default function Home() {
 
           <Animated.View entering={enter(3)} layout={LinearTransition.springify().damping(20)}>
             <Glass blur={0} style={[s.card, { backgroundColor: 'rgba(16,16,16,0.2)' }]}>
-              <View style={s.row}><Ionicons name="barbell-outline" size={24} color="#BDBDBB" /><T style={s.label}>Тренировка дня</T></View>
-              <T style={{ fontSize: 34, marginTop: 10 }}>{workout.title}</T>
-              <T style={{ color: c.muted }}>{workout.muscles}</T>
+              <View style={s.row}><Ionicons name="barbell-outline" size={24} color="#BDBDBB" /><T style={s.label}>{wk.label}</T></View>
+              <T style={{ fontSize: 34, marginTop: 10 }}>{wk.title}</T>
+              <T style={{ color: c.muted }}>{wk.muscles}</T>
               <View style={[s.between, { marginTop: 14 }]}>
-                <View style={s.row}><Ionicons name="time-outline" size={20} color={c.muted} /><T style={{ color: c.muted }}>{workout.minutes} минут • {workout.exercises.length} упражнений</T></View>
+                <View style={s.row}><Ionicons name="time-outline" size={20} color={c.muted} /><T style={{ color: c.muted }}>{wk.minutes} минут • {wk.exercises.length} упражнений</T></View>
                 <Press label={open ? 'Скрыть упражнения' : 'Показать упражнения'} onPress={() => setOpen(!open)} style={s.round}>
                   <Animated.View style={[StyleSheet.absoluteFill, orbit]}>
                     <Svg width={58} height={58}><Circle cx={29} cy={29} r={27.5} stroke={c.lime} strokeWidth={1.5} strokeDasharray="55 200" strokeLinecap="round" fill="none" /></Svg>
@@ -115,7 +117,7 @@ export default function Home() {
                   <Ionicons name={open ? 'arrow-up' : 'arrow-forward'} size={24} color={c.text} />
                 </Press>
               </View>
-              {open && workout.exercises.map((e, i) => (
+              {open && wk.exercises.map((e, i) => (
                 <Animated.View key={e} entering={FadeInDown.delay(i * 50)} exiting={FadeOut.duration(150)} style={s.exercise}><T>{e}</T></Animated.View>
               ))}
             </Glass>
@@ -138,18 +140,7 @@ export default function Home() {
 
         {!!note && <Animated.View entering={FadeInDown} exiting={FadeOut} style={[s.toast, { bottom: insets.bottom + 108 }]}><T>{note}</T></Animated.View>}
 
-        <Animated.View entering={enter(5)} style={[s.tabWrap, { width: w - 20, bottom: insets.bottom + 10 }]}>
-          <Glass style={s.tabs}>
-            {tabs.map(([icon, name], i) => (
-              <View key={name} style={{ flex: 1 }}>
-                <Press label={name} onPress={() => i && soon(name)} style={s.tab}>
-                  <Ionicons name={icon} size={24} color={i ? c.muted : c.lime} />
-                  <T numberOfLines={1} style={{ fontSize: 11, color: i ? c.muted : c.lime }}>{name}</T>
-                </Press>
-              </View>
-            ))}
-          </Glass>
-        </Animated.View>
+        <TabBar current="home" />
       </View>
     </BlurTarget.Provider>
   );

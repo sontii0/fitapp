@@ -15,7 +15,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm test
+      - run: set -o pipefail; npm test 2>&1 | tee test.log
+      - if: failure()
+        run: |
+          mkdir /tmp/l && (grep -nE "FAIL|●|Error|error TS|not ok|Expected|Received" -A6 test.log | head -150; echo ----; tail -40 test.log) > /tmp/l/log.txt
+          cd /tmp/l && git init -q -b log-check && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git log-check
   apk:
     needs: check
     runs-on: ubuntu-latest

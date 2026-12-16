@@ -5,7 +5,7 @@ import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '../backdrop';
 import { CATALOG, available, buildPlan, fmtRest } from '../data/exercises';
-import { DAYS, GOALS, MUSCLES, useProfile } from '../profile';
+import { DAYS, GROUPS, useProfile } from '../profile';
 import { TabBar } from '../tabbar';
 import { c, font } from '../theme';
 import { Glass, Press, T } from '../ui';
@@ -24,8 +24,8 @@ export default function Workouts() {
   const [mine, setMine] = useState(true);
   if (loading) return null;
   if (!profile) return <Redirect href="/onboarding" />;
-  const plan = buildPlan(profile);
-  const list = CATALOG.filter((e) => (!mus || e.muscle === mus) && (!mine || available(e, profile.equipment)) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const { days: plan, notes } = buildPlan(profile);
+  const list = CATALOG.filter((e) => (!mus || GROUPS[mus].includes(e.part)) && (!mine || available(e, profile.equipment)) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <Backdrop>
@@ -33,7 +33,7 @@ export default function Workouts() {
         contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 130, gap: 16, maxWidth: 500, width: '100%', alignSelf: 'center' }}>
         <Animated.View entering={FadeInDown.duration(600)}>
           <T style={{ fontSize: 36 }}>Тренировки</T>
-          <T style={{ color: c.muted }}>{GOALS[profile.goal]} · {profile.sessions} в неделю</T>
+          <T style={{ color: c.muted }}>Full Body · 3 тренировки в неделю</T>
         </Animated.View>
         <View style={s.row}>
           <Pill t="Моя программа" on={tab === 'plan'} onPress={() => setTab('plan')} />
@@ -49,14 +49,14 @@ export default function Workouts() {
                     <View style={s.between}>
                       <View style={{ flex: 1 }}>
                         <T style={{ color: c.lime, fontSize: 13 }}>{DAYS[d.day].toUpperCase()}</T>
-                        <T style={{ fontSize: 26 }}>{d.title}</T>
-                        <T style={{ color: c.muted, fontSize: 14 }}>{d.muscles.slice(0, 3).join(' • ')} · {d.exercises.length} упр. · ~{d.minutes} мин</T>
+                        <T style={{ fontSize: 26 }}>Акцент: {d.accent}</T>
+                        <T style={{ color: c.muted, fontSize: 14 }}>{d.exercises.length} упр. · ~{d.minutes} мин</T>
                       </View>
                     </View>
-                    {open === i && d.exercises.length < 3 && <T style={{ color: '#FFB27A', fontSize: 13, marginTop: 6 }}>Для этого дня мало упражнений при выбранном оборудовании. Добавьте турник или резинки в анкете.</T>}
+                    {open === i && d.exercises.length < 3 && <T style={{ color: '#FFB27A', fontSize: 13, marginTop: 6 }}>Для этого дня мало упражнений при выбранном оборудовании. Добавьте тренажёры или кроссовер в анкете.</T>}
                     {open === i && d.exercises.map((e, k) => (
                       <Animated.View key={e.name} entering={FadeInDown.delay(k * 45)} style={s.ex}>
-                        <View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.muscle} · отдых {fmtRest(e.rest)}</T></View>
+                        <View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.part} · отдых {fmtRest(e.rest)}{e.indirect.length ? ` · косвенно: ${e.indirect.join(', ').toLowerCase()}` : ''}</T>{e.dropSet && <T style={{ color: c.lime, fontSize: 12 }}>Дроп-сет в последнем подходе</T>}</View>
                         <T medium style={{ fontSize: 17 }}>{e.sets} × {e.reps}</T>
                       </Animated.View>
                     ))}
@@ -64,7 +64,8 @@ export default function Workouts() {
                 </Press>
               </Animated.View>
             ))}
-            <T style={{ color: c.muted, fontSize: 13 }}>Программа составлена по вашей анкете. Это общая рекомендация, а не медицинское назначение: начинайте с лёгких весов и оставляйте 1–2 повторения в запасе. Запись подходов и таймер отдыха — следующий этап.</T>
+            {notes.map((n) => <T key={n} style={{ color: n.startsWith('Дроп') ? c.lime : '#FFB27A', fontSize: 13 }}>{n}</T>)}
+            <T style={{ color: c.muted, fontSize: 13 }}>Прогрессия: начни с 6–9 повторений и доводи до 10 с чистой техникой, затем повышай вес и начинай цикл заново. Отказ в каждом подходе не нужен. Это общая рекомендация, а не медицинское назначение. Запись подходов и таймер отдыха — следующий этап.</T>
           </>
         ) : (
           <>
@@ -72,12 +73,12 @@ export default function Workouts() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               <Pill t="Моё оборудование" on={mine} onPress={() => setMine(!mine)} />
               <Pill t="Все мышцы" on={!mus} onPress={() => setMus(null)} />
-              {MUSCLES.map((m) => <Pill key={m} t={m} on={mus === m} onPress={() => setMus(mus === m ? null : m)} />)}
+              {Object.keys(GROUPS).map((m) => <Pill key={m} t={m} on={mus === m} onPress={() => setMus(mus === m ? null : m)} />)}
             </ScrollView>
             <T style={{ color: c.muted, fontSize: 13 }}>Найдено: {list.length}</T>
             {list.map((e, i) => (
               <Animated.View key={e.name} entering={FadeInDown.delay(Math.min(i, 8) * 35)}>
-                <Glass style={s.item}><View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.muscle} · {e.eq}</T></View>{e.main && <T style={{ color: c.lime, fontSize: 12 }}>базовое</T>}</Glass>
+                <Glass style={s.item}><View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.part} · {e.eq}</T></View>{e.main && <T style={{ color: c.lime, fontSize: 12 }}>базовое</T>}</Glass>
               </Animated.View>
             ))}
           </>

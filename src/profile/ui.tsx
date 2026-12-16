@@ -31,18 +31,18 @@ export function GymCard({ p }: { p: Profile }) {
         <Avatar i={p.avatar} size={64} />
         <View style={{ flex: 1 }}>
           <T style={{ fontSize: 26 }} numberOfLines={1}>{p.name}</T>
-          <T style={{ color: c.muted }} numberOfLines={1}>@{p.nickname}</T>
+          <T style={{ color: c.muted }} numberOfLines={1}>@{p.nickname} · {p.age} лет · {p.heightCm} см · {p.weightKg} кг</T>
         </View>
         <View style={s.badge}><T medium style={{ color: c.lime, fontSize: 13 }}>{STATUS[p.experience]}</T></View>
       </View>
       <Row i={0} label="Цель"><T medium style={{ fontSize: 18 }}>{GOALS[p.goal]}</T></Row>
       <Row i={1} label="Программа"><T medium style={{ fontSize: 18 }}>{p.program === 'own' ? 'Есть своя' : 'Создать для меня'}</T></Row>
-      <Row i={2} label={`${p.sessions} тренировки в неделю`}>
+      <Row i={2} label="Full Body · 3 тренировки в неделю">
         <View style={s.days}>{DAYS.map((d, k) => (
           <View key={d} style={[s.day, p.days.includes(k) && s.dayOn]}><T style={{ fontSize: 12, color: p.days.includes(k) ? '#101010' : c.muted }}>{d}</T></View>
         ))}</View>
       </Row>
-      <Row i={3} label="Приоритетные мышцы"><View style={s.wrap}>{p.muscles.map((m) => <Pill key={m} t={m} />)}</View></Row>
+      <Row i={3} label="Приоритеты"><View style={s.wrap}>{p.muscles.length ? p.muscles.map((m) => <Pill key={m} t={m} />) : <T style={{ color: c.muted }}>Не выбраны: сбалансированный шаблон</T>}</View></Row>
       <Row i={4} label="Оборудование"><View style={s.wrap}>{p.equipment.map((m) => <Pill key={m} t={m} />)}</View></Row>
     </Glass>
   );

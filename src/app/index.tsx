@@ -47,8 +47,7 @@ export default function Home() {
   useAnimatedReaction(() => Math.round(fill.value * nutrition.eaten), (v, prev) => { if (v !== prev) scheduleOnRN(setKcal, v); });
 
   const onScroll = useAnimatedScrollHandler((e) => { scroll.value = e.contentOffset.y; });
-  const snake = useAnimatedStyle(() => ({ opacity: 0.7 + loop.value * 0.3, transform: [{ translateY: -scroll.value * 0.35 }, { rotate: `${loop.value * 4 - 2}deg` }] }));
-  const hero = useAnimatedStyle(() => ({ transform: [{ translateY: -scroll.value * 0.18 }, { scale: 1 + loop.value * 0.035 }] }));
+  const hero = useAnimatedStyle(() => ({ opacity: 0.5 + loop.value * 0.1, transform: [{ translateY: -scroll.value * 0.18 + (loop.value - 0.5) * 8 }, { translateX: (0.5 - loop.value) * 6 }, { scale: 1 + loop.value * 0.03 }] }));
   const bar = useAnimatedStyle(() => ({ width: `${(fill.value * nutrition.eaten * 100) / nutrition.goal}%` }));
   const orbit = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
   const glow = useAnimatedStyle(() => ({ opacity: 0.12 + loop.value * 0.2, transform: [{ scale: 1 + loop.value * 0.18 }] }));
@@ -63,8 +62,6 @@ export default function Home() {
         <BlurTargetView ref={target} style={StyleSheet.absoluteFill}>
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
           <View style={{ width: w, alignSelf: 'center' }}>
-            <Animated.Image source={require('../../assets/art/ouroboros.jpg')} entering={FadeIn.duration(1600)}
-              style={[s.abs, { right: 0, top: insets.top + w * 0.12, width: w * 0.47, height: w * 0.47 * 510 / 539 }, snake]} />
             <Animated.Image source={require('../../assets/art/sisyphus.jpg')} entering={FadeIn.delay(300).duration(1800)}
               style={[s.abs, { right: 0, top: insets.top + w * 0.72, width: w * 0.64, height: w * 0.64 * 890 / 699 }, hero]} />
           </View>

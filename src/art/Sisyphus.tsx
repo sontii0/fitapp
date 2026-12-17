@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Image } from 'react-native';
-import Animated, { Easing, FadeIn, SharedValue, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, SharedValue, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
 // Три слоя одной картинки: фон, фигура и камень. Фигура «дышит» и подаётся вперёд, камень чуть позже
 // смещается и поворачивается, как будто его толкают. Всё очень медленно и едва заметно.
@@ -11,16 +11,17 @@ const cfg = { duration: 8000, easing: Easing.inOut(Easing.sin) };
 
 export function Sisyphus({ w, top, scroll }: { w: number; top: number; scroll: SharedValue<number> }) {
   const width = w * 0.64, height = (width * H) / W;
-  const body = useSharedValue(0), rock = useSharedValue(0);
+  const body = useSharedValue(0), rock = useSharedValue(0), appear = useSharedValue(0);
   useEffect(() => {
+    appear.value = withDelay(300, withTiming(1, { duration: 2200 }));
     body.value = withRepeat(withTiming(1, cfg), -1, true);
     rock.value = withDelay(1100, withRepeat(withTiming(1, cfg), -1, true));
-  }, [body, rock]);
-  const root = useAnimatedStyle(() => ({ opacity: 0.8 + body.value * 0.1, transform: [{ translateY: -scroll.value * 0.18 }] }));
+  }, [body, rock, appear]);
+  const root = useAnimatedStyle(() => ({ opacity: (0.8 + body.value * 0.1) * appear.value, transform: [{ translateY: -scroll.value * 0.18 }] }));
   const fig = useAnimatedStyle(() => ({ transformOrigin: '30% 92%', transform: [{ translateX: body.value * 3 }, { rotate: `${body.value * 0.7 - 0.35}deg` }, { scaleY: 1 + body.value * 0.007 }] }));
   const stone = useAnimatedStyle(() => ({ transformOrigin: '50% 50%', transform: [{ translateX: rock.value * 3.5 }, { translateY: -rock.value * 3 }, { rotate: `${rock.value * 1.4 - 0.7}deg` }] }));
   return (
-    <Animated.View entering={FadeIn.delay(300).duration(2200)} pointerEvents="none" style={[{ position: 'absolute', right: 0, top, width, height }, root]}>
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: 0, top, width, height }, root]}>
       <Image source={require('../../assets/art/sis_base.jpg')} style={{ width, height }} />
       <Animated.Image source={require('../../assets/art/sis_figure.png')} style={[box(FIG), fig]} />
       <Animated.Image source={require('../../assets/art/sis_boulder.png')} style={[box(ROCK), stone]} />

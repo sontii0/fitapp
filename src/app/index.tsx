@@ -63,10 +63,10 @@ export default function Home() {
       <View style={s.screen}>
         <BlurTargetView ref={target} style={StyleSheet.absoluteFill}>
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
-          <View style={{ width: w, alignSelf: 'center' }}>
-            <Sisyphus w={w} top={insets.top + w * 0.6} scroll={scroll} />
-          </View>
         </BlurTargetView>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center' }]}>
+          <View style={{ width: w, height: '100%' }}><Sisyphus w={w} top={insets.top + w * 0.6} scroll={scroll} /></View>
+        </View>
 
         <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
           contentContainerStyle={{ width: w, alignSelf: 'center', paddingHorizontal: 18, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, gap: 16 }}>

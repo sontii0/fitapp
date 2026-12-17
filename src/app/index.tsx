@@ -64,7 +64,7 @@ export default function Home() {
         <BlurTargetView ref={target} style={StyleSheet.absoluteFill}>
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
           <View style={{ width: w, alignSelf: 'center' }}>
-            <Sisyphus w={w} top={insets.top + w * 0.72} scroll={scroll} />
+            <Sisyphus w={w} top={insets.top + w * 0.6} scroll={scroll} />
           </View>
         </BlurTargetView>
 

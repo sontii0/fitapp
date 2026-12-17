@@ -16,7 +16,7 @@ export function Sisyphus({ w, top, scroll }: { w: number; top: number; scroll: S
     body.value = withRepeat(withTiming(1, cfg), -1, true);
     rock.value = withDelay(1100, withRepeat(withTiming(1, cfg), -1, true));
   }, [body, rock]);
-  const root = useAnimatedStyle(() => ({ opacity: 0.5 + body.value * 0.06, transform: [{ translateY: -scroll.value * 0.18 }] }));
+  const root = useAnimatedStyle(() => ({ opacity: 0.8 + body.value * 0.1, transform: [{ translateY: -scroll.value * 0.18 }] }));
   const fig = useAnimatedStyle(() => ({ transformOrigin: '30% 92%', transform: [{ translateX: body.value * 3 }, { rotate: `${body.value * 0.7 - 0.35}deg` }, { scaleY: 1 + body.value * 0.007 }] }));
   const stone = useAnimatedStyle(() => ({ transformOrigin: '50% 50%', transform: [{ translateX: rock.value * 3.5 }, { translateY: -rock.value * 3 }, { rotate: `${rock.value * 1.4 - 0.7}deg` }] }));
   return (

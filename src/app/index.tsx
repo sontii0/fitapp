@@ -28,6 +28,7 @@ export default function Home() {
   const { profile, loading } = useProfile();
   const target = useRef<ComponentRef<typeof View>>(null);
   const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState(0);
   const [note, setNote] = useState('');
   const [kcal, setKcal] = useState(0);
 
@@ -65,7 +66,7 @@ export default function Home() {
           <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
         </BlurTargetView>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center' }]}>
-          <View style={{ width: w, height: '100%' }}><Sisyphus w={w} top={insets.top + w * 0.6} scroll={scroll} /></View>
+          <View style={{ width: w, height: '100%' }}><Sisyphus w={w} top={(anchor || insets.top + w * 0.95) - 0.3 * ((w * 0.64 * 890) / 699)} scroll={scroll} /></View>
         </View>
 
         <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
@@ -82,7 +83,7 @@ export default function Home() {
             <T style={{ color: c.muted, fontSize: 17 }}>Готов стать сильнее сегодня?</T>
           </Animated.View>
 
-          <Animated.View entering={enter(2)} style={{ width: w < 350 ? '100%' : '76%' }}>
+          <Animated.View entering={enter(2)} style={{ width: Math.round((w - 36) * (w < 350 ? 1 : 0.78)) }}>
             <Glass style={s.card}>
               <View style={s.between}>
                 <T medium>Твоя активность</T>
@@ -101,7 +102,7 @@ export default function Home() {
             </Glass>
           </Animated.View>
 
-          <Animated.View entering={enter(3)} layout={LinearTransition.springify().damping(20)}>
+          <Animated.View entering={enter(3)} layout={LinearTransition.springify().damping(20)} onLayout={(e) => setAnchor(e.nativeEvent.layout.y)}>
             <Glass blur={0} style={[s.card, { backgroundColor: 'rgba(16,16,16,0.2)' }]}>
               <View style={s.row}><Ionicons name="barbell-outline" size={24} color="#BDBDBB" /><T style={s.label}>{wk.label}</T></View>
               <T style={{ fontSize: 34, marginTop: 10 }}>{wk.title}</T>

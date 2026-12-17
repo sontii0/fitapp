@@ -11,7 +11,7 @@ export const GOALS = { strength: 'Сила', hypertrophy: 'Гипертрофи�
 export const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 // Приоритеты выбираются по частям мышц: у них разные функции и разные упражнения.
 export const GROUPS: Record<string, string[]> = {
-  Грудь: ['Верх груди', 'Середина груди', 'Низ груди'], Спина: ['Широчайшие', 'Середина спины'],
+  Грудь: ['Верх груди', 'Середина груди', 'Низ груди'], Спина: ['Широчайшие', 'Верхняя трапеция', 'Средняя трапеция'],
   Плечи: ['Передняя дельта', 'Средняя дельта', 'Задняя дельта'], Руки: ['Бицепс', 'Трицепс'],
   Ноги: ['Квадрицепсы', 'Бицепс бедра', 'Ягодицы', 'Икры'], Корпус: ['Пресс'],
 };
@@ -32,7 +32,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then((raw) => { const p = raw ? JSON.parse(raw) : null; if (valid(p)) setProfile(p); }).catch(() => {}).finally(() => setLoading(false));
+    AsyncStorage.getItem(KEY).then((raw) => { const p = raw ? JSON.parse(raw) : null; if (valid(p)) setProfile({ ...p, muscles: p.muscles.map((m) => (m === 'Середина спины' ? 'Средняя трапеция' : m)) }); }).catch(() => {}).finally(() => setLoading(false));
   }, []);
   const save = async (p: Profile) => { await AsyncStorage.setItem(KEY, JSON.stringify(p)); setProfile(p); };
   return <ProfileCtx.Provider value={{ profile, loading, save }}>{children}</ProfileCtx.Provider>;

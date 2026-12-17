@@ -57,7 +57,7 @@ export default function Workouts() {
                     {open === i && d.exercises.length < 3 && <T style={{ color: '#FFB27A', fontSize: 13, marginTop: 6 }}>Для этого дня мало упражнений при выбранном оборудовании. Добавьте тренажёры или кроссовер в анкете.</T>}
                     {open === i && d.exercises.map((e, k) => (
                       <Animated.View key={e.name} entering={FadeInDown.delay(k * 45)} style={s.ex}>
-                        <View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.part} · отдых {fmtRest(e.rest)}{e.indirect.length ? ` · косвенно: ${e.indirect.join(', ').toLowerCase()}` : ''}</T>{e.dropSet && <T style={{ color: c.lime, fontSize: 12 }}>Дроп-сет в последнем подходе</T>}</View>
+                        <View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.part} · отдых {fmtRest(e.rest)}{e.indirect.length ? ` · косвенно: ${e.indirect.join(', ').toLowerCase()}` : ''}</T></View>
                         <T medium style={{ fontSize: 17 }}>{e.sets} × {e.reps}</T>
                       </Animated.View>
                     ))}
@@ -65,7 +65,7 @@ export default function Workouts() {
                 </Press>
               </Animated.View>
             ))}
-            {notes.map((n) => <T key={n} style={{ color: n.startsWith('Дроп') ? c.lime : '#FFB27A', fontSize: 13 }}>{n}</T>)}
+            {notes.map((n) => <T key={n} style={{ color: '#FFB27A', fontSize: 13 }}>{n}</T>)}
             <T style={{ color: c.muted, fontSize: 13 }}>Прогрессия: начни с 6–9 повторений и доводи до 10 с чистой техникой, затем повышай вес и начинай цикл заново. Отказ в каждом подходе не нужен. Это общая рекомендация, а не медицинское назначение. Запись подходов и таймер отдыха — следующий этап.</T>
           </>
         ) : (

@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { api: [28, 34] }
+      matrix: { api: [34] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +23,11 @@ jobs:
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test profile (not a real person)
+        run: |
+          cat > seed.sql <<'EOF'
+          INSERT OR REPLACE INTO catalystLocalStorage(key,value) VALUES('fitapp.profile.v2','{"name":"Тест","nickname":"test_user","avatar":2,"age":25,"heightCm":180,"weightKg":75,"program":"create","goal":"hypertrophy","experience":"intermediate","days":[0,2,4],"muscles":["Верхняя трапеция","Задняя дельта"],"equipment":["Свободные веса","Тренажёры","Кроссовер"]}');
+          EOF
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -32,11 +37,26 @@ jobs:
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb logcat -c
             adb shell monkey -p com.sportapp.premium -c android.intent.category.LAUNCHER 1
-            sleep 30
+            sleep 20
+            adb exec-out screencap -p > onb.png
+            adb shell am force-stop com.sportapp.premium
+            adb root
+            adb wait-for-device
+            adb shell which sqlite3 > sq.txt
+            adb push seed.sql /data/local/tmp/seed.sql
+            adb shell "sqlite3 /data/data/com.sportapp.premium/databases/RKStorage < /data/local/tmp/seed.sql"
+            adb shell monkey -p com.sportapp.premium -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb exec-out screencap -p > home1.png
+            sleep 4
+            adb exec-out screencap -p > home2.png
+            adb shell input swipe 540 1700 540 500 600
+            sleep 2
+            adb exec-out screencap -p > home3.png
             adb shell pidof com.sportapp.premium > alive.txt || echo DEAD > alive.txt
             adb logcat -d > full.log
       - if: always()
         run: |
-          mkdir /tmp/l; echo "alive: $(cat alive.txt)" > /tmp/l/alive.txt; gzip -9 -c full.log > /tmp/l/full.log.gz
+          mkdir /tmp/l; echo "alive: $(cat alive.txt)" > /tmp/l/alive.txt; gzip -9 -c full.log > /tmp/l/full.log.gz; cp -f onb.png home1.png home2.png home3.png sq.txt /tmp/l/ || true
           cd /tmp/l && git init -q -b diag-api${{ matrix.api }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git diag-api${{ matrix.api }}

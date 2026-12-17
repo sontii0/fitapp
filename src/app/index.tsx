@@ -83,7 +83,7 @@ export default function Home() {
             <T style={{ color: c.muted, fontSize: 17 }}>Готов стать сильнее сегодня?</T>
           </Animated.View>
 
-          <Animated.View entering={enter(2)} style={{ width: Math.round((w - 36) * (w < 350 ? 1 : 0.78)) }}>
+          <Animated.View entering={enter(2)} style={{ marginRight: w < 350 ? 0 : Math.round((w - 36) * 0.22) }}>
             <Glass style={s.card}>
               <View style={s.between}>
                 <T medium>Твоя активность</T>

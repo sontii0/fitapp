@@ -55,11 +55,15 @@ jobs:
             adb exec-out screencap -p > home3.png
             adb shell input tap 335 1976
             sleep 4
+            adb exec-out screencap -p > tap.png
+            adb shell am start -a android.intent.action.VIEW -d fitapp://workouts com.sportapp.premium
+            sleep 8
             adb exec-out screencap -p > work.png
+            adb shell dumpsys window | grep -E 'mCurrentFocus' > focus.txt
             adb shell pidof com.sportapp.premium > alive.txt || echo DEAD > alive.txt
             adb logcat -d > full.log
       - if: always()
         run: |
-          mkdir /tmp/l; echo "alive: $(cat alive.txt)" > /tmp/l/alive.txt; gzip -9 -c full.log > /tmp/l/full.log.gz; cp -f work.png onb.png home1.png home2.png home3.png sq.txt /tmp/l/ || true
+          mkdir /tmp/l; echo "alive: $(cat alive.txt)" > /tmp/l/alive.txt; gzip -9 -c full.log > /tmp/l/full.log.gz; cp -f tap.png focus.txt work.png onb.png home1.png home2.png home3.png sq.txt /tmp/l/ || true
           cd /tmp/l && git init -q -b diag-api${{ matrix.api }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
           git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git diag-api${{ matrix.api }}

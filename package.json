@@ -32,7 +32,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "check:plan": "tsc -p scripts/tsconfig.check.json && node .check-out/scripts/check-fullbody.js"
   },
   "private": true
 }

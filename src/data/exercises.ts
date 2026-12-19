@@ -1,4 +1,7 @@
-import { DAYS, Profile } from '../profile';
+import { DAYS, Profile } from '../profile/model';
+import { buildFullBody, Plan } from '../training/fullBody';
+
+export type { Kind, Plan, PlanDay, PlanEx } from '../training/fullBody';
 
 export type Ex = { name: string; part: string; eq: string; level: 1 | 2 | 3; main: boolean; ind: string[] };
 const SW = 'Свободные веса', TR = 'Тренажёры', KR = 'Кроссовер';
@@ -27,83 +30,9 @@ const raw: [string, string, string, 1 | 2 | 3, number, string[]?][] = [
   ['Скручивания на блоке', 'Пресс', KR, 1, 0], ['Скручивания в тренажёре', 'Пресс', TR, 1, 0], ['Подъём ног в римском стуле', 'Пресс', TR, 2, 0],
 ];
 export const CATALOG: Ex[] = raw.map(([name, part, eq, level, m, ind]) => ({ name, part, eq, level, main: !!m, ind: ind ?? [] }));
-const LEVEL = { beginner: 1, intermediate: 2, advanced: 3 } as const;
-export const available = (e: Ex, own: string[]) => own.includes(e.eq);
-const LEG = ['Квадрицепсы', 'Бицепс бедра', 'Ягодицы', 'Икры'];
 
-// Стартовый шаблон Full Body (Пн — грудь, Ср — спина, Пт — руки); ноги в каждой тренировке.
-const ACCENT = ['грудь', 'спина', 'руки'];
-type Slot = { part: string; name?: string; sets?: number; iso?: boolean };
-const S = (part: string, name?: string, sets?: number): Slot => ({ part, name, sets });
-// Общий шаблон (новичок и опытный)
-const GEN: Slot[][] = [
-  ['Середина груди', 'Верх груди', 'Квадрицепсы', 'Широчайшие', 'Средняя дельта', 'Пресс'],
-  ['Широчайшие', 'Средняя трапеция', 'Бицепс бедра', 'Середина груди', 'Задняя дельта', 'Икры'],
-  ['Трицепс', 'Бицепс', 'Квадрицепсы', 'Средняя трапеция', 'Средняя дельта', 'Икры'],
-].map((d) => d.map((x) => S(x)));
-// Шаблон уровня «Средний» (стаж 6–18 месяцев): программа автора, без личного акцента на заднюю дельту
-const OWN: Slot[][] = [
-  [S('Верх груди', 'Жим гантелей на наклонной скамье (30°)', 3), S('Широчайшие', 'Пулловер в кроссовере', 3), S('Средняя дельта', 'Махи в кроссовере одной рукой', 3),
-    S('Бицепс', 'Сгибания с прямой рукоятью в кроссовере', 2), S('Трицепс', 'Разгибания рук по одной в кроссовере', 2), S('Квадрицепсы', 'Жим ногами', 3)],
-  [S('Средняя трапеция', 'Тяга штанги в наклоне', 3), S('Середина груди', 'Сведение в тренажёре «бабочка»', 3), S('Средняя дельта', 'Махи гантелей в стороны', 3),
-    S('Бицепс', 'Подъём штанги на бицепс', 2), S('Трицепс', 'Разгибания рук по одной в кроссовере', 2), S('Квадрицепсы', 'Жим ногами', 3)],
-  [S('Бицепс', 'Паучьи сгибания', 2), S('Трицепс', 'Разгибания рук по одной в кроссовере', 2), S('Средняя дельта', 'Махи в кроссовере одной рукой', 3),
-    S('Широчайшие', 'Пулловер в кроссовере', 3), S('Середина груди', 'Сведение в тренажёре «бабочка»', 3), S('Квадрицепсы', 'Жим ногами', 3)],
-];
-// Если приоритетной части нет в шаблоне, её добавляют в тренировку «по соседству» (перед ногами)
-const PART_DAY: Record<string, number> = { 'Задняя дельта': 1, 'Широчайшие': 1, 'Средняя трапеция': 1, 'Верхняя трапеция': 1, 'Передняя дельта': 0, 'Низ груди': 0, 'Верх груди': 0, 'Середина груди': 0 };
-
-export type PlanEx = { name: string; part: string; eq: string; sets: number; reps: string; rest: number; indirect: string[] };
-export type PlanDay = { day: number; title: string; accent: string; exercises: PlanEx[]; minutes: number };
-export type Plan = { days: PlanDay[]; notes: string[] };
-
-export function buildPlan(p: Profile): Plan {
-  const lvl = LEVEL[p.experience], notes: string[] = [];
-  const prios = [...new Set(p.muscles)].slice(0, 3), legP = prios.filter((x) => LEG.includes(x)), other = prios.filter((x) => !LEG.includes(x));
-  const slots = (p.experience === 'intermediate' ? OWN : GEN).map((d) => d.map((x) => ({ ...x })));
-  const host: (string | null)[] = [null, null, null];
-  const front = (d: number, part: string) => { const i = slots[d].findIndex((x) => x.part === part); const [x] = i >= 0 ? slots[d].splice(i, 1) : [S(part)]; slots[d].unshift(x); };
-
-  // 1. Приоритеты без ног: есть в шаблоне — встаёт первой в одном дне (по дням распределяются); нет — добавляется перед ногами
-  for (const part of other) {
-    const has = [0, 1, 2].filter((d) => slots[d].some((x) => x.part === part));
-    if (has.length) { const d = [2, 1, 0].find((x) => has.includes(x) && !host[x]) ?? has[has.length - 1]; front(d, part); host[d] = host[d] ?? part; }
-    else { const d = PART_DAY[part] ?? 2, last = slots[d][slots[d].length - 1]; slots[d].splice(slots[d].length - (last && LEG.includes(last.part) ? 1 : 0), 0, S(part)); }
-  }
-  // 2. Приоритет на ноги: день X — ноги первыми, день Y — пара (базовое + изолирующее), день Z — обычная нагрузка
-  let Y = -1;
-  if (legP.length) {
-    const X = [1, 0, 2].find((d) => !host[d]) ?? 1;
-    Y = [2, 0, 1].filter((d) => d !== X).sort((a, b) => slots[a].length - slots[b].length)[0];
-    slots[X] = [...legP.map((part) => slots[X].find((x) => x.part === part) ?? S(part)), ...slots[X].filter((x) => LEG.includes(x.part) && !legP.includes(x.part)), ...slots[X].filter((x) => !LEG.includes(x.part))];
-    host[X] = legP[0];
-    const at = slots[Y].findIndex((x) => x.part === legP[0]);
-    slots[Y].splice(at >= 0 ? at + 1 : slots[Y].length, 0, ...(at >= 0 ? [] : [S(legP[0])]), { part: legP[0], iso: true });
-  }
-  const used = new Set<string>();
-  const pick = (x: Slot, first: boolean): Ex | undefined => {
-    const named = x.name ? CATALOG.find((e) => e.name === x.name && available(e, p.equipment)) : undefined;
-    if (named) return named;
-    const all = CATALOG.filter((e) => e.part === x.part && e.level <= lvl && available(e, p.equipment));
-    const pool = (x.iso && all.some((e) => !e.main) ? all.filter((e) => !e.main) : all)
-      .sort((a, b) => (first ? Number(b.main) - Number(a.main) || (lvl === 3 ? b.level - a.level : 0) : 0));
-    return pool.find((e) => !used.has(e.name)) ?? pool[0];
-  };
-  const days3 = [...p.days].sort((a, b) => a - b).slice(0, 3);
-  const days: PlanDay[] = [0, 1, 2].map((d) => {
-    const exercises: PlanEx[] = [];
-    slots[d].forEach((x, i) => {
-      const e = pick(x, i === 0 || (!!host[d] && i === 1) || (d === Y && x.part === legP[0] && !x.iso));
-      if (!e) { const m = `Нет упражнений для «${x.part}» при выбранном оборудовании и уровне`; if (!notes.includes(m)) notes.push(m); return; }
-      used.add(e.name);
-      const sets = Math.min(x.sets ?? (e.main && lvl >= 2 ? 4 : 3), p.age < 16 ? 3 : 4);
-      exercises.push({ name: e.name, part: x.part, eq: e.eq, sets, reps: '6–10', rest: e.main ? 120 : 75, indirect: e.ind });
-    });
-    const min = exercises.reduce((t, e) => t + (e.sets * (40 + e.rest)) / 60, 8);
-    return { day: days3[d] ?? d * 2, title: DAYS[days3[d] ?? d * 2], accent: ACCENT[d], exercises, minutes: Math.round(min / 5) * 5 };
-  });
-  return { days, notes };
-}
+// Генерация программы вынесена в чистый модуль src/training/fullBody.ts; каталог передаётся ему как данные.
+export const buildPlan = (p: Profile): Plan => buildFullBody(p, CATALOG);
 
 export const fmtRest = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -112,7 +41,7 @@ export function nextWorkout(p: Profile) {
   const d = days.find((x) => x.day >= today) ?? days[0];
   return {
     label: d.day === today ? 'Тренировка дня' : `Следующая · ${DAYS[d.day]}`, title: 'Full Body',
-    muscles: `Акцент: ${d.accent}`, minutes: d.minutes,
+    muscles: d.focus, minutes: d.minutes,
     exercises: d.exercises.map((e) => `${e.name} · ${e.sets}×${e.reps}`),
   };
 }

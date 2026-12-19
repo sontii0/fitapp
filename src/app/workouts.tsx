@@ -5,8 +5,8 @@ import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Loader } from '../art/Ouroboros';
 import { Backdrop } from '../backdrop';
-import { CATALOG, available, buildPlan, fmtRest } from '../data/exercises';
-import { DAYS, GROUPS, useProfile } from '../profile';
+import { CATALOG, buildPlan, fmtRest } from '../data/exercises';
+import { CATALOG_GROUPS, DAYS, useProfile } from '../profile';
 import { TabBar } from '../tabbar';
 import { c, font } from '../theme';
 import { Glass, Press, T } from '../ui';
@@ -22,11 +22,10 @@ export default function Workouts() {
   const [open, setOpen] = useState<number | null>(0);
   const [q, setQ] = useState('');
   const [mus, setMus] = useState<string | null>(null);
-  const [mine, setMine] = useState(true);
   if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
   const { days: plan, notes } = buildPlan(profile);
-  const list = CATALOG.filter((e) => (!mus || GROUPS[mus].includes(e.part)) && (!mine || available(e, profile.equipment)) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = CATALOG.filter((e) => (!mus || CATALOG_GROUPS[mus].includes(e.part)) && e.name.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <Backdrop>
@@ -50,11 +49,10 @@ export default function Workouts() {
                     <View style={s.between}>
                       <View style={{ flex: 1 }}>
                         <T style={{ color: c.lime, fontSize: 13 }}>{DAYS[d.day].toUpperCase()}</T>
-                        <T style={{ fontSize: 26 }}>Акцент: {d.accent}</T>
+                        <T style={{ fontSize: d.focus.length > 24 ? 20 : 26 }}>{d.focus}</T>
                         <T style={{ color: c.muted, fontSize: 14 }}>{d.exercises.length} упр. · ~{d.minutes} мин</T>
                       </View>
                     </View>
-                    {open === i && d.exercises.length < 3 && <T style={{ color: '#FFB27A', fontSize: 13, marginTop: 6 }}>Для этого дня мало упражнений при выбранном оборудовании. Добавьте тренажёры или кроссовер в анкете.</T>}
                     {open === i && d.exercises.map((e, k) => (
                       <Animated.View key={e.name} entering={FadeInDown.delay(k * 45)} style={s.ex}>
                         <View style={{ flex: 1 }}><T medium>{e.name}</T><T style={{ color: c.muted, fontSize: 13 }}>{e.part} · отдых {fmtRest(e.rest)}{e.indirect.length ? ` · косвенно: ${e.indirect.join(', ').toLowerCase()}` : ''}</T></View>
@@ -72,9 +70,8 @@ export default function Workouts() {
           <>
             <TextInput style={s.input} placeholder="Поиск упражнения" placeholderTextColor={c.muted} value={q} onChangeText={setQ} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              <Pill t="Моё оборудование" on={mine} onPress={() => setMine(!mine)} />
               <Pill t="Все мышцы" on={!mus} onPress={() => setMus(null)} />
-              {Object.keys(GROUPS).map((m) => <Pill key={m} t={m} on={mus === m} onPress={() => setMus(mus === m ? null : m)} />)}
+              {Object.keys(CATALOG_GROUPS).map((m) => <Pill key={m} t={m} on={mus === m} onPress={() => setMus(mus === m ? null : m)} />)}
             </ScrollView>
             <T style={{ color: c.muted, fontSize: 13 }}>Найдено: {list.length}</T>
             {list.map((e, i) => (

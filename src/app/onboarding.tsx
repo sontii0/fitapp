@@ -5,12 +5,12 @@ import { BackHandler, ScrollView, StyleSheet, TextInput, View } from 'react-nati
 import Animated, { FadeInLeft, FadeInRight, interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '../backdrop';
-import { DAYS, EQUIPMENT, GROUPS, Profile, STATUS, useProfile } from '../profile';
+import { DAYS, GROUPS, Profile, STATUS, useProfile } from '../profile';
 import { AVATARS, Avatar, GymCard } from '../profile/ui';
 import { c, font } from '../theme';
 import { Press, T } from '../ui';
 
-const TOTAL = 10;
+const TOTAL = 8;
 const nick = /^[A-Za-z0-9_]{3,20}$/;
 
 function Choice({ label, sub, on, onPress, chip }: { label: string; sub?: string; on: boolean; onPress: () => void; chip?: boolean }) {
@@ -40,14 +40,14 @@ export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [err, setErr] = useState('');
-  const [d, setD] = useState<Partial<Profile>>(profile ?? { avatar: 0, name: '', nickname: '', days: [0, 2, 4], muscles: [], equipment: [] });
+  const [d, setD] = useState<Partial<Profile>>(profile ?? { avatar: 0, name: '', nickname: '', days: [0, 2, 4], muscles: [] });
   const set = (p: Partial<Profile>) => setD((x) => ({ ...x, ...p }));
   const days = d.days ?? [];
 
   const inR = (v: number | undefined, a: number, b: number) => (v ?? 0) >= a && (v ?? 0) <= b;
   const bodyOk = inR(d.age, 14, 80) && inR(d.heightCm, 120, 230) && inR(d.weightKg, 35, 200);
   const ok = [
-    !!d.name?.trim() && nick.test(d.nickname ?? ''), true, bodyOk, !!d.program, !!d.goal, !!d.experience, days.length === 3, true, (d.equipment?.length ?? 0) >= 1, true,
+    !!d.name?.trim() && nick.test(d.nickname ?? ''), true, bodyOk, !!d.goal, !!d.experience, days.length === 3, true, true,
   ][step];
 
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); };
@@ -67,10 +67,10 @@ export default function Onboarding() {
 
   const titles: [string, string][] = [
     ['Как тебя зовут?', 'Имя и никнейм увидишь только ты'], ['Выбери аватар', 'Его можно сменить позже'],
-    ['Твои параметры', 'Возраст, рост и вес нужны, чтобы нагрузка была безопасной'], ['У тебя есть программа?', 'Подскажем дальше под твой вариант'],
-    ['Главная цель', 'От неё зависит акцент в подсказках'], ['Твой стаж', 'По нему определим стартовый статус и сложность упражнений'],
-    ['Три тренировочных дня', `Выбрано ${days.length} из 3 · 1-й день с акцентом на грудь, 2-й на спину, 3-й на руки`],
-    ['Приоритеты', `До трёх частей мышц, можно пропустить · выбрано ${d.muscles?.length ?? 0}`], ['Оборудование зала', 'Свободные веса, тренажёры, кроссовер'],
+    ['Твои параметры', 'Возраст, рост и вес нужны, чтобы нагрузка была безопасной'],
+    ['Главная цель', 'От неё зависят подбор упражнений и объём нагрузки'], ['Твой стаж', 'По нему определим стартовый статус и сложность упражнений'],
+    ['Три тренировочных дня', `Выбрано ${days.length} из 3`],
+    ['Приоритеты', `До трёх частей мышц, можно пропустить · выбрано ${d.muscles?.length ?? 0}`],
     ['Твой Gym Profile', 'Он станет основой программы Full Body и подсказок AI-тренера'],
   ];
 
@@ -92,16 +92,13 @@ export default function Onboarding() {
           value={d[k] ? String(d[k]) : ''} onChangeText={(t) => set({ [k]: Number(t.replace(/[^0-9]/g, '')) || undefined } as Partial<Profile>)} /></View>))}
       <T style={{ color: c.muted, fontSize: 13 }}>Данные хранятся только на этом телефоне.</T>
     </View>,
-    <View key="p" style={{ gap: 12 }}>
-      <Choice label="Есть своя программа" sub="Буду заносить её сам" on={d.program === 'own'} onPress={() => set({ program: 'own' })} />
-      <Choice label="Создать программу" sub="Составим по твоим ответам" on={d.program === 'create'} onPress={() => set({ program: 'create' })} />
-    </View>,
     <View key="g" style={{ gap: 12 }}>
-      <Choice label="Сила" sub="Тяжёлые веса, мало повторений" on={d.goal === 'strength'} onPress={() => set({ goal: 'strength' })} />
-      <Choice label="Гипертрофия" sub="Рост мышц, средние веса" on={d.goal === 'hypertrophy'} onPress={() => set({ goal: 'hypertrophy' })} />
+      {([['muscle', 'Набор мышечной массы', 'Рост мышц, средние веса'], ['strength', 'Увеличение силы', 'Упор на базовые упражнения'],
+        ['maintain', 'Поддержание формы', 'Умеренный объём, сохранить результат'], ['balanced', 'Сбалансированное развитие мышц', 'Равномерная нагрузка на все группы']] as const).map(([k, l, sub]) => (
+        <Choice key={k} label={l} sub={sub} on={d.goal === k} onPress={() => set({ goal: k })} />))}
     </View>,
     <View key="e" style={{ gap: 12 }}>
-      {([['beginner', 'Новичок', 'До 6 месяцев'], ['intermediate', 'Средний', 'От 6 месяцев до 1,5 лет'], ['advanced', 'Опытный', 'Больше 1,5 лет']] as const).map(([k, l, sub]) => (
+      {([['beginner', 'Новичок', 'До 6 месяцев'], ['intermediate', 'Средний', 'От 6 месяцев до 2 лет'], ['advanced', 'Опытный', 'Более 2 лет']] as const).map(([k, l, sub]) => (
         <Choice key={k} label={`${l} · ${STATUS[k]}`} sub={sub} on={d.experience === k} onPress={() => set({ experience: k })} />))}
     </View>,
     <Wrap key="d">{DAYS.map((l, k) => (
@@ -109,8 +106,7 @@ export default function Onboarding() {
     <View key="m" style={{ gap: 18 }}>{Object.entries(GROUPS).map(([g, parts]) => (
       <View key={g} style={{ gap: 10 }}><T style={{ color: c.muted, fontSize: 13 }}>{g.toUpperCase()}</T>
         <Wrap>{parts.map((m) => <Choice chip key={m} label={m} on={!!d.muscles?.includes(m)} onPress={() => set({ muscles: toggle(d.muscles ?? [], m, 3) })} />)}</Wrap></View>))}</View>,
-    <Wrap key="q">{EQUIPMENT.map((m) => <Choice chip key={m} label={m} on={!!d.equipment?.includes(m)} onPress={() => set({ equipment: toggle(d.equipment ?? [], m) })} />)}</Wrap>,
-    step === 9 ? <GymCard key="c" p={d as Profile} /> : null,
+    step === 7 ? <GymCard key="c" p={d as Profile} /> : null,
   ][step];
 
   return (

@@ -1,0 +1,44 @@
+plugins {
+    id("com.android.application")
+}
+
+// Режим приложения задаётся при сборке:
+//   по умолчанию (APP_URL пуст) — автономный: интерфейс в ассетах APK, данные на устройстве;
+//   FITAPP_URL=https://ваш-домен — серверный: приложение открывает сайт по этому адресу.
+def appUrl = System.getenv("FITAPP_URL")
+    ?: (project.hasProperty("fitapp.url") ? project.property("fitapp.url") : "")
+
+android {
+    namespace = "com.fitapp.app"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.fitapp.app"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+        buildConfigField("String", "APP_URL", "\"${appUrl}\"")
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // По умолчанию сборщик выбрасывает из ассетов папки, начинающиеся с «_»,
+    // а весь код интерфейса лежит в www/_next. Убираем это правило из шаблона.
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

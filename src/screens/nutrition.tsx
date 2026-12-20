@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Head, SectionLabel } from "@/components/head";
 import { Card, Num, Pill, Press, Ring } from "@/components/ui";
 import { EASE_OUT, HEAVY, SNAP, SPRING } from "@/lib/motion";
+import { BACK, useBack } from "@/lib/back";
 import { todayISO, useApp } from "@/lib/store";
 import type { ScreenProps } from "./types";
 
@@ -55,6 +56,7 @@ export function NutritionScreen(_: ScreenProps) {
   const { meals, profile, addMeal, removeMeal, notify } = useApp();
   const [date, setDate] = useState(todayISO());
   const [sheet, setSheet] = useState(false);
+  useBack(sheet, () => setSheet(false), BACK.sheet);
   const [q, setQ] = useState("");
 
   const goal = profile?.kcalGoal ?? 2400;
@@ -206,7 +208,9 @@ export function NutritionScreen(_: ScreenProps) {
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
+              // Уход — короткой кривой, а не пружиной: у пружины длинный невидимый «хвост»,
+              // и подложка ещё больше секунды перехватывала бы нажатия.
+              exit={{ y: "100%", transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }}
               transition={HEAVY}
               onClick={(e) => e.stopPropagation()}
               className="no-bar mt-auto max-h-[88dvh] w-full max-w-[500px] overflow-y-auto rounded-t-[30px] border-t border-white/12 bg-[#0c0d0f] px-5 pb-8 pt-5"

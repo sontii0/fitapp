@@ -5,6 +5,8 @@ import { Check, Minus, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Num, Ouroboros, Press, Ring } from "@/components/ui";
 import { EASE_OUT, HEAVY, SNAP, SPRING } from "@/lib/motion";
+import { BACK, useBack } from "@/lib/back";
+import { haptic, keepAwake } from "@/lib/native";
 import { useApp } from "@/lib/store";
 import type { PlanDayLite } from "./types";
 
@@ -20,6 +22,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
   const reduce = useReducedMotion();
   const startedAt = useRef(0);
   const switching = useRef(false);
+  const restEnd = useRef(0);
 
   const [idx, setIdx] = useState(0);
   const [setNo, setSetNo] = useState(1);
@@ -38,7 +41,9 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
       const raw = localStorage.getItem(KEY);
       if (!raw) return;
       const s = JSON.parse(raw) as Saved;
-      if (s.day === day.day && Array.isArray(s.logs) && s.logs.length === day.exercises.length) {
+      // Восстанавливаем только свежую тренировку: брошенная неделю назад не должна всплыть снова
+      const recent = Date.now() - s.startedAt < 12 * 3600 * 1000;
+      if (recent && s.day === day.day && Array.isArray(s.logs) && s.logs.length === day.exercises.length) {
         startedAt.current = s.startedAt;
         // eslint-disable-next-line react-hooks/set-state-in-effect -- восстановление из localStorage возможно только после монтирования
         setIdx(s.idx);
@@ -61,11 +66,28 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
     return () => clearInterval(t);
   }, [phase]);
 
+  // Отдых считается от момента окончания, а не тиками: таймер не врёт,
+  // если экран гас или приложение уходило в фон.
+  const resting = rest > 0;
   useEffect(() => {
-    if (rest <= 0) return;
-    const t = setTimeout(() => setRest((r) => r - 1), 1000);
-    return () => clearTimeout(t);
-  }, [rest]);
+    if (!resting) return;
+    const t = setInterval(() => {
+      const left = Math.max(0, Math.ceil((restEnd.current - Date.now()) / 1000));
+      setRest(left);
+      if (left === 0) haptic(180);
+    }, 250);
+    return () => clearInterval(t);
+  }, [resting]);
+  const startRest = (sec: number) => {
+    restEnd.current = Date.now() + sec * 1000;
+    setRest(sec);
+  };
+
+  // Во время тренировки экран не гаснет
+  useEffect(() => {
+    keepAwake(true);
+    return () => keepAwake(false);
+  }, []);
 
   useEffect(() => {
     if (phase !== "active") return;
@@ -76,6 +98,19 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
       /* приватный режим браузера */
     }
   }, [idx, setNo, weight, reps, logs, phase, day.day]);
+
+  // «Назад» во время тренировки ставит её на паузу: прогресс уже записан на устройство
+  // и восстановится при возврате. На экране итогов «Назад» ничего не делает —
+  // сохранить или выйти нужно выбрать явно.
+  useBack(
+    true,
+    () => {
+      if (phase !== "active") return;
+      notify("Тренировка на паузе — прогресс сохранён");
+      onExit();
+    },
+    BACK.session,
+  );
 
   const ex = day.exercises[idx];
   const totalSets = day.exercises.reduce((t, e) => t + e.sets, 0);
@@ -88,6 +123,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
     // Пока идёт переход к следующему упражнению, повторные нажатия игнорируются:
     // иначе двойной тап записывал лишний подход и перескакивал через упражнение.
     if (!ex || switching.current) return;
+    haptic();
     setFlash(true);
     setTimeout(() => setFlash(false), 420);
     setLogs((prev) => {
@@ -106,11 +142,14 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
         setTimeout(() => { switching.current = false; }, 2500);
       } else {
         switching.current = true;
-        setTimeout(() => setPhase("done"), 380);
+        setTimeout(() => {
+          setPhase("done");
+          haptic(60);
+        }, 380);
       }
     } else {
       setSetNo((s) => s + 1);
-      setRest(ex.rest);
+      startRest(ex.rest);
     }
   };
 
@@ -363,7 +402,10 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
                   Следующий: подход {setNo} · {ex?.name}
                 </p>
                 <div className="mt-3 flex gap-2">
-                  <Press onClick={() => setRest((r) => r + 30)} className="rounded-full border border-white/12 px-3.5 py-2 text-[12.5px] text-steel">
+                  <Press onClick={() => {
+                      restEnd.current += 30000;
+                      setRest((r) => r + 30);
+                    }} className="rounded-full border border-white/12 px-3.5 py-2 text-[12.5px] text-steel">
                     +30 сек
                   </Press>
                   <Press onClick={() => setRest(0)} className="rounded-full bg-white/10 px-3.5 py-2 text-[12.5px] text-bone">

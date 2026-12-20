@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Nav, type TabId } from "@/components/nav";
 import { Ouroboros } from "@/components/ui";
+import { BACK, handleBack, useBack } from "@/lib/back";
 import { HEAVY, screenTransition, screenVariants } from "@/lib/motion";
 import { AppProvider, useApp } from "@/lib/store";
 import { CoachScreen } from "@/screens/coach";
@@ -46,6 +47,16 @@ function Shell() {
     setDir(ORDER.indexOf(next) > ORDER.indexOf(tab) ? 1 : -1);
     setTab(next);
   };
+
+  // Системная «Назад»: сначала закрывается профиль, затем вкладка возвращается на главную.
+  useBack(tab !== "home", () => go("home"), BACK.tab);
+  useBack(profileOpen, () => setProfileOpen(false), BACK.profile);
+  useEffect(() => {
+    window.__fitappBack = handleBack;
+    return () => {
+      delete window.__fitappBack;
+    };
+  }, []);
 
   const plan: Plan | null = profile ? safePlan(profile) : null;
   const screenProps = { go, startSession: setSessionDay, openProfile: () => setProfileOpen(true) };
@@ -99,7 +110,15 @@ function Shell() {
             className="no-bar fixed inset-0 z-50 overflow-y-auto bg-ink"
           >
             <div className="mx-auto min-h-full w-full max-w-[500px] pb-[110px]">
-              <ProfileScreen {...screenProps} onClose={() => setProfileOpen(false)} />
+              <ProfileScreen
+                {...screenProps}
+                // переход из профиля в раздел закрывает профиль, иначе раздел остаётся под ним
+                go={(t) => {
+                  setProfileOpen(false);
+                  go(t);
+                }}
+                onClose={() => setProfileOpen(false)}
+              />
             </div>
           </motion.div>
         )}

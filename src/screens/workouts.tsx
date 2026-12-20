@@ -8,6 +8,7 @@ import { Card, Num, Pill, Press, T } from "@/components/ui";
 import { CATALOG, type Plan } from "@/lib/data/exercises";
 import { CATALOG_GROUPS, DAYS } from "@/lib/profile/model";
 import { EASE_OUT, HEAVY, SNAP, SPRING } from "@/lib/motion";
+import { BACK, useBack } from "@/lib/back";
 import { useApp } from "@/lib/store";
 import type { PlanDayLite, ScreenProps } from "./types";
 
@@ -20,6 +21,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
+  useBack(!!detail, () => setDetail(null), BACK.sheet);
 
   const list = useMemo(
     () =>

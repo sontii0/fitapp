@@ -11,3 +11,6 @@ android/app/src/main/assets/www/
 android/local.properties
 # Копия APK для скачивания с сайта (исходный файл лежит в release/)
 public/download/
+# Ключ подписи приложения: хранить в надёжном месте, в репозиторий не добавлять
+android/keystore/
+*.tsbuildinfo

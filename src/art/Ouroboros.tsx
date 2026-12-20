@@ -103,7 +103,7 @@ export function Loader({
 
   return (
     <View style={s.loader}>
-      <Animated.View style={[StyleSheet.absoluteFillObject, imgStyle]}>
+      <Animated.View style={[StyleSheet.absoluteFill, imgStyle]}>
         <Image source={splashSculpture} style={s.sculpture} resizeMode="cover" />
       </Animated.View>
 

@@ -30,7 +30,7 @@ export default function RootLayout() {
         </ProfileProvider>
       )}
       {(!fontsReady || !splashDone) && (
-        <Animated.View exiting={FadeOut.duration(420)} style={StyleSheet.absoluteFillObject}>
+        <Animated.View exiting={FadeOut.duration(420)} style={StyleSheet.absoluteFill}>
           <Loader fontsReady={fontsReady} durationMs={SPLASH_MS} />
         </Animated.View>
       )}

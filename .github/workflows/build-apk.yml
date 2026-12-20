@@ -1,44 +1,95 @@
+# Builds one installable universal APK for 32-bit and 64-bit ARM Android devices.
 name: Build APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [main, arena/abbc123e-fitapp]
-    paths-ignore: ["supabase/**"]
+    branches:
+      - main
+    paths-ignore:
+      - "supabase/**"
+
 permissions:
   contents: write
+
 jobs:
   apk:
+    name: Build and verify universal APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - run: npm ci
-      - run: npx tsc --noEmit && npm test
-      - run: npx expo prebuild --platform android --no-install
-      - name: Gradle universal release build
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck and run tests
+        run: npx tsc --noEmit && npm test
+
+      - name: Generate Android project
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build universal release APK
         shell: bash
         working-directory: android
-        env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
-        run: set -o pipefail; ./gradlew assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --no-daemon 2>&1 | tee ../gradle.log
-      - name: Verify both supported ABIs
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --no-daemon 2>&1 | tee ../gradle.log
+
+      - name: Verify both ABIs and prepare deliverable
         shell: bash
         run: |
-          A=android/app/build/outputs/apk/release/app-release.apk
-          test -f "$A"
-          unzip -l "$A" | grep -q "lib/armeabi-v7a/libreanimated.so" || { echo "MISSING armeabi-v7a"; exit 1; }
-          unzip -l "$A" | grep -q "lib/arm64-v8a/libreanimated.so" || { echo "MISSING arm64-v8a"; exit 1; }
-          cp "$A" FitApp-universal.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: "fitapp-universal-apk", path: "FitApp-universal.apk" }
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          for ABI in armeabi-v7a arm64-v8a; do
+            unzip -l "$APK" | grep -q "lib/$ABI/libreanimated.so" || { echo "Missing ABI: $ABI"; exit 1; }
+          done
+          cp "$APK" FitApp-universal.apk
+          ls -lh FitApp-universal.apk
+
+      - name: Upload universal APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitapp-universal-apk
+          path: FitApp-universal.apk
+          retention-days: 30
+          if-no-files-found: error
+
   release:
+    name: Publish APK release
     needs: apk
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
-        with: { name: "fitapp-universal-apk" }
-      - run: gh release create "build-${{ github.run_number }}" FitApp-universal.apk --repo ${{ github.repository }} --title "FitApp universal build ${{ github.run_number }}" --notes "Universal APK: armeabi-v7a and arm64-v8a"
-        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Download verified APK
+        uses: actions/download-artifact@v4
+        with:
+          name: fitapp-universal-apk
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="universal-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" FitApp-universal.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "FitApp Universal APK ($TAG)" \
+            --notes "Universal APK verified for armeabi-v7a and arm64-v8a."

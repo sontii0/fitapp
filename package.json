@@ -25,14 +25,24 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test:training": "tsx --test src/training/fullBody.test.ts",
+    "test:nutrition": "tsx --test src/data/nutrition.test.ts",
+    "test:progress": "tsx --test src/training/analytics.test.ts",
+    "test:profile": "tsx --test src/profile/model.test.ts",
+    "test:measurements": "tsx --test src/data/measurements.test.ts",
+    "test:progression": "tsx --test src/training/progression.test.ts",
+    "test:notifications": "tsx --test src/data/notifications.test.ts",
+    "test": "npm run test:training && npm run test:nutrition && npm run test:progress && npm run test:profile && npm run test:measurements && npm run test:progression && npm run test:notifications"
   },
   "private": true
 }

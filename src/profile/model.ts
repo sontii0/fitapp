@@ -27,6 +27,13 @@ export const GROUPS: Record<string, string[]> = {
 export const CATALOG_GROUPS: Record<string, string[]> = { ...GROUPS, Корпус: ['Пресс'] };
 export const MUSCLES = Object.values(GROUPS).flat();
 
+export function profilesMatch(a: Profile, b: Profile): boolean {
+  // These are the inputs that alter the generated program; cosmetic/body measurements alone don't mark a plan stale.
+  return a.age === b.age && a.goal === b.goal && a.experience === b.experience
+    && a.days.length === b.days.length && a.days.every((value, index) => value === b.days[index])
+    && a.muscles.length === b.muscles.length && a.muscles.every((value, index) => value === b.muscles[index]);
+}
+
 const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 

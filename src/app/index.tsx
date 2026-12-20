@@ -132,7 +132,7 @@ export default function Home() {
           </Animated.View>
 
           <Animated.View entering={enter(4)} layout={LinearTransition.springify().damping(20)}>
-            <Press label="AI-тренер" onPress={() => soon('AI-тренер')}>
+            <Press label="AI-тренер" onPress={() => router.replace('/coach')}>
               <Glass style={[s.card, s.row, { gap: 14 }]}>
                 <MCI name="star-four-points" size={28} color={c.lime} />
                 <View style={{ flex: 1 }}>

@@ -1,21 +1,20 @@
-# GitHub Actions: собирает УНИВЕРСАЛЬНЫЙ release-APK FitApp (содержит armeabi-v7a + arm64-v8a)
-# и выкладывает его артефактом "fitapp-universal-apk" на вкладке Actions → запуск → Artifacts.
-# Expo-аккаунт не нужен: сборка идёт локальным gradle после `expo prebuild`.
-name: Build universal APK
+# GitHub Actions: собирает ОДИН УНИВЕРСАЛЬНЫЙ release-APK FitApp (armeabi-v7a + arm64-v8a),
+# проверяет оба ABI внутри APK, выкладывает в Artifacts и публикует в GitHub Releases.
+name: Build APK
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
     name: fitapp-universal-apk
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
-      - name: Checkout FitApp (branch with RN app at root)
+      - name: Checkout FitApp
         uses: actions/checkout@v4
 
       - name: Node.js 22
@@ -33,51 +32,47 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Android SDK + NDK
-        uses: android-actions/setup-android@v3
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" \
-            "platforms;android-36" "build-tools;36.0.0" \
-            "platforms;android-35" "build-tools;35.0.0" \
-            "cmake;3.22.1" "ndk;27.1.12297006"
-
       - name: Expo prebuild (generate android/ project)
         env:
           CI: "1"
           EXPO_NO_TELEMETRY: "1"
         run: npx expo prebuild --platform android --no-install
 
-      - name: Release signing key (throwaway, for CI artifact)
-        run: |
-          keytool -genkeypair -v -keystore release.keystore -alias fitapp \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass fitapp123 -keypass fitapp123 \
-            -dname "CN=FitApp, OU=Mobile, O=FitApp, C=RU"
-          echo "MYAPP_RELEASE_STORE_FILE=$PWD/release.keystore" >> "$GITHUB_ENV"
-          echo "MYAPP_RELEASE_KEY_ALIAS=fitapp" >> "$GITHUB_ENV"
-          echo "MYAPP_RELEASE_STORE_PASSWORD=fitapp123" >> "$GITHUB_ENV"
-          echo "MYAPP_RELEASE_KEY_PASSWORD=fitapp123" >> "$GITHUB_ENV"
-
-      - name: Gradle assembleRelease — universal APK (all ABIs incl. armeabi-v7a & arm64-v8a)
+      - name: Gradle release build (universal armeabi-v7a + arm64-v8a)
+        shell: bash
         working-directory: android
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"
         run: |
+          set -o pipefail
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a --no-daemon 2>&1 | tee ../gradle.log
 
-      - name: Show produced APKs + ABI contents
+      - name: Verify universal ABIs inside APK
+        shell: bash
         run: |
-          ls -la android/app/build/outputs/apk/release/
-          for apk in android/app/build/outputs/apk/release/*.apk; do
-            echo "== $apk =="
-            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" 2>/dev/null | grep -E "^package:|native-code" || true
+          A=android/app/build/outputs/apk/release/app-release.apk
+          unzip -l "$A" | grep -oE "lib/[^/]+/" | sort | uniq -c
+          for abi in armeabi-v7a arm64-v8a; do
+            unzip -l "$A" | grep -q "lib/$abi/libreanimated.so" || { echo "MISSING $abi"; exit 1; }
           done
+          cp "$A" FitApp-universal.apk
+          ls -lh FitApp-universal.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: fitapp-universal-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          path: FitApp-universal.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish GitHub Release with universal APK
+        env:
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: |
+          TAG="universal-${{ github.run_number }}"
+          gh release create "$TAG" FitApp-universal.apk \
+            --repo "${{ github.repository }}" \
+            --title "FitApp Universal APK ($TAG)" \
+            --notes "Универсальный APK FitApp (armeabi-v7a + arm64-v8a, встроенный экран уведомлений, Full Body, монохромный дизайн)."

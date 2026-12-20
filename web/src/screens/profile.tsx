@@ -218,12 +218,13 @@ export function ProfileScreen({ go, onClose }: ScreenProps & { onClose: () => vo
             </div>
             <div className="mx-5 h-px bg-white/8" />
             <a
-              href="/FitApp-universal.apk"
-              download="FitApp-universal.apk"
+              href="https://github.com/sontii0/fitapp/releases/download/universal-21/FitApp-universal.apk"
+              target="_blank"
+              rel="noreferrer"
               className="flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
             >
               <span className="text-[14.5px] text-bone">Универсальный APK (Android)</span>
-              <span className="ml-auto text-[12px] text-silver">armeabi-v7a + arm64-v8a</span>
+              <span className="ml-auto text-[12px] text-silver">50.5 МБ · arm64 + armv7</span>
               <ChevronRight size={15} className="text-ash" />
             </a>
           </Card>

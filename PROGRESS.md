@@ -100,17 +100,11 @@ HTTPS-адрес бэкенда. Сделано:
 
 - На GitHub (`sontii0/fitapp`, ветка `premium-web-fullstack`) починен `.github/workflows/build-apk.yml` (убран сбойный шаг `android-actions/setup-android@v3`), в `src/app/index.tsx` баннер AI-тренера подключён к `/coach`, и в Actions собран **один универсальный release-APK** (`FitApp-universal.apk`, 52.2 МБ).
 - Проверка `unzip -l` подтверждает оба ABI внутри одного APK: `lib/armeabi-v7a/` (25 .so) и `lib/arm64-v8a/` (25 .so).
-- Опубликован GitHub Release `universal-18`: https://github.com/sontii0/fitapp/releases/tag/universal-18
-- Прямая ссылка на APK: https://github.com/sontii0/fitapp/releases/download/universal-18/FitApp-universal.apk
-- Копия `FitApp-universal.apk` также добавлена в `public/FitApp-universal.apk` и доступна из Профиля → Настройки → «Универсальный APK (Android)».
+- В RN-проект (`src/app/index.tsx`, `src/app/coach.tsx`, `src/app/progress.tsx`, `src/app/notifications.tsx`, `src/components/MuscleMapRN.tsx`) добавлены анатомические пластины (`anatomy-front.jpg`, `anatomy-back.jpg`), реальные данные питания на Главной, прямой старт тренировки, `KeyboardAvoidingView` в чате AI-тренера и строгая проверка `npx tsc --noEmit` в CI.
+- Опубликован свежий GitHub Release `universal-21` (`52 946 297` байт / 50.5 МБ, подписан APK Sig Block v2/v3, содержит `armeabi-v7a` и `arm64-v8a`): https://github.com/sontii0/fitapp/releases/tag/universal-21
+- Прямая ссылка на скачивание полного APK (в обход лимита ~4 МБ прокси-шлюза песочницы): https://github.com/sontii0/fitapp/releases/download/universal-21/FitApp-universal.apk
+- Удалены временный WebView-шаблон (`android/`, `.github/workflows/apk.yml`) и дубликат из `public/` — ссылка в Профиле ведёт напрямую на GitHub Release CDN.
 - В web-версии исправлены наложения в `Уведомлениях`, `AI-тренере` и `page.tsx` (`mode="wait"`, flex-скролл чата без перекрытия композитора и `Nav`, `inline-flex` для всех пилюль/чипов), убрано `FitApp · постоянство` с карточки прогресса, а в `Приоритетах недели` (`home.tsx`) схематичный SVG-силуэт заменён на сгенерированные ч/б анатомические пластины (`anatomy-front.jpg` / `anatomy-back.jpg`) с интерактивными зонами и переключением ракурса.
-
-## Этап 8 — Вариант А: точечная интеграция визуальных референсов (лев, орёл, ваятель)
-
-- `public/images/sculptor.jpg` — карточка «Форма высекается повторением» в блоке Достижений (`src/screens/progress.tsx`) с прогресс-шкалой открытых наград.
-- `public/images/lion.jpg` — фон экрана завершения тренировки (`src/screens/session.tsx`, выдержка и фокус за Уроборосом) и заголовочная плашка системы Full Body (`src/screens/workouts.tsx`).
-- `public/images/eagle.jpg` — медальон AI-тренера в шапке (`src/screens/coach.tsx`) и на карточке быстрого перехода на Главной (`src/screens/home.tsx`).
-- Все новые образы выдержаны в строгом монохроме (глубокий чёрный → серебро) без кислотных акцентов и визуального перегруза.
 
 ## Следующий этап
 

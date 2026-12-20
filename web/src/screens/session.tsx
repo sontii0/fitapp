@@ -130,19 +130,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
 
   if (phase === "done") {
     return (
-      <div className="grain relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-7 text-center">
-        <motion.img
-          src="images/lion.jpg"
-          alt=""
-          initial={{ opacity: 0, scale: reduce ? 1 : 1.08 }}
-          animate={{ opacity: 0.24, scale: 1 }}
-          transition={{ duration: reduce ? 0.2 : 1.6, ease: EASE_OUT }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_30%]"
-        />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(circle at 50% 42%, rgba(7,7,7,0.38), rgba(7,7,7,0.92) 70%, #070707 100%)" }}
-        />
+      <div className="grain relative flex min-h-dvh flex-col items-center justify-center px-7 text-center">
         <motion.svg
           width="150" height="150" viewBox="0 0 48 48" fill="none"
           initial={{ rotate: -30, opacity: 0 }}
@@ -170,7 +158,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
 
         <motion.h2
           initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.3 }}
-          className="relative z-10 text-[30px] leading-tight font-light text-bone"
+          className="text-[30px] leading-tight font-light text-bone"
         >
           Тренировка закрыта
         </motion.h2>
@@ -181,7 +169,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
           {day.focus}
         </motion.p>
 
-        <div className="relative z-10 mt-8 grid w-full max-w-[360px] grid-cols-3 gap-3">
+        <div className="mt-8 grid w-full max-w-[360px] grid-cols-3 gap-3">
           {[
             { label: "минут", value: Math.max(1, Math.round(elapsed / 60)), suffix: "" },
             { label: "подходов", value: doneSets, suffix: "" },
@@ -204,7 +192,7 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING, delay: 0.9 }}
-          className="relative z-10 mt-9 w-full max-w-[360px]"
+          className="mt-9 w-full max-w-[360px]"
         >
           <Press
             onClick={save}

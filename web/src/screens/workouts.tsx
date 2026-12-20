@@ -75,20 +75,6 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
         >
           {tab === "plan" ? (
             <>
-              <Card className="h-[112px]">
-                <img
-                  src="images/lion.jpg"
-                  alt=""
-                  className="absolute inset-y-0 right-0 h-full w-3/5 object-cover object-[50%_26%] opacity-45"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#070707] via-[#070707]/85 to-transparent" />
-                <div className="relative flex h-full flex-col justify-between p-4">
-                  <span className="text-[10px] uppercase tracking-[0.22em] text-ash">система full body</span>
-                  <p className="max-w-[220px] text-[13.5px] leading-snug text-steel">
-                    Все 15 частей мышц каждую неделю · приоритеты без перегруза
-                  </p>
-                </div>
-              </Card>
               {!plan && <Card className="p-5 text-[14px] text-silver">Программа собирается…</Card>}
               {plan?.days.map((d, i) => (
                 <motion.div

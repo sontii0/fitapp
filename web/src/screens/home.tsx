@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Bell, ChevronRight, Flame } from "lucide-react";
+import { ArrowRight, Bell, ChevronRight, Flame, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionLabel } from "@/components/head";
 import { Card, Num, Ouroboros, Press, Ring, T } from "@/components/ui";
@@ -262,11 +262,9 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...SPRING, delay: 0.42 }}
         whileTap={{ scale: 0.985 }}
-        className="flex items-center gap-3.5 rounded-[24px] border border-white/[0.09] bg-gradient-to-r from-white/[0.07] to-transparent px-4 py-3.5 text-left"
+        className="flex items-center gap-3 rounded-[24px] border border-white/[0.09] bg-gradient-to-r from-white/[0.07] to-transparent px-5 py-4 text-left"
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-black">
-          <img src="images/eagle.jpg" alt="" className="h-full w-full object-cover opacity-90" />
-        </span>
+        <Sparkles size={16} className="text-steel" />
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] text-bone">Спросить AI-тренера</span>
           <span className="block truncate text-[12px] text-silver">Контекст: программа, питание, прогресс</span>

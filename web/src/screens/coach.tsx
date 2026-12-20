@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Head } from "@/components/head";
 import { Card, Ouroboros, Press } from "@/components/ui";
@@ -56,8 +56,8 @@ export function CoachScreen(_: ScreenProps) {
           title="AI-тренер"
           sub="Контекст собран из ваших данных"
           right={
-            <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-black">
-              <img src="images/eagle.jpg" alt="Фокус тренера" className="h-full w-full object-cover opacity-90" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]">
+              <Sparkles size={16} strokeWidth={1.6} className="text-steel" />
             </span>
           }
         />

@@ -221,31 +221,6 @@ export function ProgressScreen(_: ScreenProps) {
         {/* Достижения */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.22 }}>
           <SectionLabel right={`${achievements.filter((a) => a.ok).length} из ${achievements.length}`}>Достижения</SectionLabel>
-          <Card className="mb-3 h-[168px]">
-            <img
-              src="images/sculptor.jpg"
-              alt="Ваятель формы"
-              className="absolute inset-0 h-full w-full object-cover object-[85%_32%] opacity-65"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#070707] via-[#070707]/80 to-transparent" />
-            <div className="relative flex h-full flex-col justify-between p-5">
-              <span className="text-[10px] uppercase tracking-[0.22em] text-ash">скульптура привычек</span>
-              <div className="max-w-[195px]">
-                <p className="text-[19px] leading-tight font-light text-bone">
-                  Форма высекается повторением
-                </p>
-                <div className="mt-3 h-[3px] w-32 overflow-hidden rounded-full bg-white/12">
-                  <motion.div
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: achievements.filter((a) => a.ok).length / Math.max(1, achievements.length) }}
-                    transition={{ duration: 1, delay: 0.3, ease: EASE_OUT }}
-                    style={{ transformOrigin: "left" }}
-                    className="h-full w-full rounded-full bg-bone"
-                  />
-                </div>
-              </div>
-            </div>
-          </Card>
           <div className="grid grid-cols-2 gap-3">
             {achievements.map((a, i) => (
               <motion.div

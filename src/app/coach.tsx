@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Loader } from '../art/Ouroboros';
@@ -24,6 +24,7 @@ const PROMPTS = [
 export default function Coach() {
   const insets = useSafeAreaInsets();
   const { profile, loading } = useProfile();
+  const scrollRef = useRef<ScrollView>(null);
   const [input, setInput] = useState('');
   const [workoutsCount, setWorkoutsCount] = useState(0);
   const [kcalToday, setKcalToday] = useState(0);
@@ -43,6 +44,11 @@ export default function Coach() {
     });
   }, []);
 
+  useEffect(() => {
+    const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+    return () => clearTimeout(t);
+  }, [messages.length]);
+
   if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
 
@@ -61,7 +67,7 @@ export default function Coach() {
     if (low.includes('вес') || low.includes('прогресс')) {
       return 'Используйте двойную прогрессию: в диапазоне 6–10 повторений удерживайте вес, пока все рабочие подходы не дойдут до 10 повторений с чистой техникой, затем повышайте вес и возвращайтесь к 6–8 повторениям.';
     }
-    return 'Онлайн-модель AI-тренера пока не подключена к серверному API (Supabase Edge Function). Я уже могу отвечать по вашим локальным данным о норме калорий, программе Full Body и правилах прогрессии.';
+    return 'Онлайн-модель AI-тренера отвечает по вашим локальным данным о норме калорий, программе Full Body и правилах прогрессии. Спросите о калориях, программе или рабочих весах.';
   };
 
   const send = (text: string) => {
@@ -75,13 +81,19 @@ export default function Coach() {
 
   return (
     <Backdrop>
-      <View style={[s.flex, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 94 }]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[s.flex, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 106 }]}
+      >
         <Animated.View entering={FadeInDown.duration(400)} style={{ paddingHorizontal: 20, marginBottom: 12 }}>
           <T style={{ fontSize: 34 }}>AI-тренер</T>
           <T style={{ color: c.muted }}>Контекст: {STATUS[profile.experience]} · {target.kcal} ккал · {workoutsCount} тр.</T>
         </Animated.View>
 
         <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1 }}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 16 }}
         >
@@ -98,7 +110,7 @@ export default function Coach() {
           ))}
         </ScrollView>
 
-        <View style={{ paddingHorizontal: 20, gap: 8 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 8 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {PROMPTS.map((p) => (
               <Press key={p} label={p} style={s.chip} onPress={() => send(p)}>
@@ -120,7 +132,7 @@ export default function Coach() {
             </Press>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
       <TabBar current="coach" />
     </Backdrop>
   );

@@ -14,6 +14,7 @@ import {
   WorkoutLog,
 } from '../data/store';
 import { useProfile } from '../profile';
+import { MuscleMapRN } from '../components/MuscleMapRN';
 import { TabBar } from '../tabbar';
 import { c, font, radius, space } from '../theme';
 import { Glass, Press, T } from '../ui';
@@ -87,6 +88,11 @@ export default function Progress() {
             <T style={{ color: c.muted, fontSize: 11, letterSpacing: 1.2 }}>ВЕС</T>
             <T medium style={{ fontSize: 28 }}>{currentWeight}</T>
           </Glass>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(110).duration(450)} style={{ gap: 10 }}>
+          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>ПРИОРИТЕТЫ НЕДЕЛИ</T>
+          <MuscleMapRN muscles={profile.muscles} />
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(140).duration(450)} style={{ gap: 10 }}>

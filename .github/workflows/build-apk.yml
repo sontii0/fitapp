@@ -32,6 +32,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Typecheck RN TypeScript
+        run: npx tsc --noEmit
+
       - name: Expo prebuild (generate android/ project)
         env:
           CI: "1"

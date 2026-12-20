@@ -101,7 +101,7 @@ export default function NotificationsScreen() {
     router.push(n.route as never);
   };
   const remove = (id: string) => {
-    removeNotification(id).then(() => { setItems((l) => l.filter((x) => x.id !== id)); setUnread((u) => u); });
+    removeNotification(id).then(async () => { setItems((l) => l.filter((x) => x.id !== id)); setUnread(await getUnreadCount()); });
   };
   const allRead = () => {
     markAllRead().then(() => { setItems((l) => l.map((x) => ({ ...x, isRead: true }))); setUnread(0); });

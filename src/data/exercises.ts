@@ -38,8 +38,11 @@ export const fmtRest = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).pa
 
 export function nextWorkout(p: Profile) {
   const { days } = buildPlan(p), today = (new Date().getDay() + 6) % 7;
-  const d = days.find((x) => x.day >= today) ?? days[0];
+  const idx = days.findIndex((x) => x.day >= today);
+  const slot = idx >= 0 ? idx : 0;
+  const d = days[slot];
   return {
+    slot,
     label: d.day === today ? 'Тренировка дня' : `Следующая · ${DAYS[d.day]}`, title: 'Full Body',
     muscles: d.focus, minutes: d.minutes,
     exercises: d.exercises.map((e) => `${e.name} · ${e.sets}×${e.reps}`),

@@ -1,17 +1,18 @@
 import { Ionicons, MaterialCommunityIcons as MCI } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
-import { ComponentRef, useEffect, useRef, useState } from 'react';
+import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedReaction, useAnimatedScrollHandler,
   useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { Loader } from '../art/Ouroboros';
 import { Sisyphus } from '../art/Sisyphus';
 import { nextWorkout } from '../data/exercises';
 import { nutrition } from '../data/demo';
+import { getUnreadCount, seedNotificationsIfEmpty } from '../data/notifications';
 import { TabBar } from '../tabbar';
 import { useProfile } from '../profile';
 import { Avatar } from '../profile/ui';
@@ -31,6 +32,11 @@ export default function Home() {
   const [anchor, setAnchor] = useState(0);
   const [note, setNote] = useState('');
   const [kcal, setKcal] = useState(0);
+  const [unread, setUnread] = useState(0);
+  useFocusEffect(useCallback(() => {
+    if (!profile) return;
+    seedNotificationsIfEmpty(profile).then(() => getUnreadCount().then(setUnread)).catch(() => {});
+  }, [profile]));
 
   const scroll = useSharedValue(0);
   const loop = useSharedValue(0); // «дыхание» фона и свечения
@@ -73,8 +79,11 @@ export default function Home() {
           contentContainerStyle={{ width: w, alignSelf: 'center', paddingHorizontal: 18, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, gap: 16 }}>
           <Animated.View entering={enter(0)} style={s.between}>
             <Press label="Профиль" onPress={() => router.push('/profile')}><Glass style={s.square}><Avatar i={profile.avatar} size={40} /></Glass></Press>
-            <Press label="Уведомления" onPress={() => soon('Уведомления')}>
-              <Glass style={s.square}><Ionicons name="notifications-outline" size={24} color={c.text} /><View style={s.dot} /></Glass>
+            <Press label="Уведомления" onPress={() => router.push('/notifications')}>
+              <Glass style={s.square}>
+                <Ionicons name="notifications-outline" size={24} color={c.text} />
+                {unread > 0 && <View style={s.dot} />}
+              </Glass>
             </Press>
           </Animated.View>
 

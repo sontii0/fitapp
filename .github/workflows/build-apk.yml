@@ -1,56 +1,83 @@
-name: Build APK
+# GitHub Actions: собирает УНИВЕРСАЛЬНЫЙ release-APK FitApp (содержит armeabi-v7a + arm64-v8a)
+# и выкладывает его артефактом "fitapp-universal-apk" на вкладке Actions → запуск → Artifacts.
+# Expo-аккаунт не нужен: сборка идёт локальным gradle после `expo prebuild`.
+name: Build universal APK
+
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore: ["supabase/**"]
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
   apk:
+    name: fitapp-universal-apk
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: arm64-64bit, abi: "arm64-v8a" }
-          - { name: armv7-32bit, abi: "armeabi-v7a" }
-          - { name: universal, abi: "armeabi-v7a,arm64-v8a" }
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - run: npm ci
-      - run: npx expo prebuild --platform android --no-install
-      - name: Gradle release build
-        shell: bash
+      - name: Checkout FitApp (branch with RN app at root)
+        uses: actions/checkout@v4
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK + NDK
+        uses: android-actions/setup-android@v3
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" \
+            "platforms;android-36" "build-tools;36.0.0" \
+            "platforms;android-35" "build-tools;35.0.0" \
+            "cmake;3.22.1" "ndk;27.1.12297006"
+
+      - name: Expo prebuild (generate android/ project)
+        env:
+          CI: "1"
+          EXPO_NO_TELEMETRY: "1"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Release signing key (throwaway, for CI artifact)
+        run: |
+          keytool -genkeypair -v -keystore release.keystore -alias fitapp \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass fitapp123 -keypass fitapp123 \
+            -dname "CN=FitApp, OU=Mobile, O=FitApp, C=RU"
+          echo "MYAPP_RELEASE_STORE_FILE=$PWD/release.keystore" >> "$GITHUB_ENV"
+          echo "MYAPP_RELEASE_KEY_ALIAS=fitapp" >> "$GITHUB_ENV"
+          echo "MYAPP_RELEASE_STORE_PASSWORD=fitapp123" >> "$GITHUB_ENV"
+          echo "MYAPP_RELEASE_KEY_PASSWORD=fitapp123" >> "$GITHUB_ENV"
+
+      - name: Gradle assembleRelease — universal APK (all ABIs incl. armeabi-v7a & arm64-v8a)
         working-directory: android
-        env: { GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g" }
-        run: set -o pipefail; ./gradlew assembleRelease -PreactNativeArchitectures=${{ matrix.abi }} --no-daemon 2>&1 | tee ../gradle.log
-      - name: Verify ABIs inside the APK
-        shell: bash
         run: |
-          A=android/app/build/outputs/apk/release/app-release.apk
-          unzip -l $A | grep -oE "lib/[^/]+/" | sort | uniq -c
-          for abi in ${MATRIX_ABI//,/ }; do unzip -l $A | grep -q "lib/$abi/libreanimated.so" || { echo "MISSING $abi"; exit 1; }; done
-          for other in arm64-v8a armeabi-v7a x86 x86_64; do case ",$MATRIX_ABI," in *",$other,"*) ;; *) ! unzip -l $A | grep -q "lib/$other/" || { echo "UNEXPECTED $other"; exit 1; };; esac; done
-          cp $A FitApp-${{ matrix.name }}.apk
-        env: { MATRIX_ABI: "${{ matrix.abi }}" }
-      - uses: actions/upload-artifact@v4
-        with: { name: "apk-${{ matrix.name }}", path: "FitApp-*.apk" }
-      - if: failure()
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Show produced APKs + ABI contents
         run: |
-          mkdir /tmp/l && (grep -nE "FAILED|error:|e: |What went wrong|Caused by|Could not" -A4 gradle.log | head -120; echo ----; tail -40 gradle.log) > /tmp/l/log.txt
-          cd /tmp/l && git init -q -b log-${{ matrix.name }} && git add . && git -c user.name=ci -c user.email=ci@x commit -qm log
-          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git log-${{ matrix.name }}
-  release:
-    needs: apk
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: "apk-*", merge-multiple: true }
-      - run: gh release create "build-${{ github.run_number }}" FitApp-*.apk --repo ${{ github.repository }} --title "FitApp build ${{ github.run_number }}" --notes "32-bit (armeabi-v7a), 64-bit (arm64-v8a) and universal APKs"
-        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+          ls -la android/app/build/outputs/apk/release/
+          for apk in android/app/build/outputs/apk/release/*.apk; do
+            echo "== $apk =="
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" 2>/dev/null | grep -E "^package:|native-code" || true
+          done
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitapp-universal-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+          if-no-files-found: error

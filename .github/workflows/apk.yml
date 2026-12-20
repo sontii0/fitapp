@@ -1,19 +1,18 @@
 # Сборка универсального APK FitApp.
 #
 # APK автономный: интерфейс лежит внутри приложения, данные — на устройстве.
-# Сервер и адрес сайта для сборки не нужны.
-#
 # Один APK на все устройства (armeabi-v7a + arm64-v8a): нативного кода в приложении нет.
 #
 # Запуск:
 #   1. Вручную: Actions → «Build universal APK» → Run workflow.
-#   2. Автоматически: push тега вида apk-v1.0.1.
+#   2. Автоматически: push тега вида apk-v1.1.1.
 # Результат: Actions → нужный запуск → Artifacts → FitApp-universal-APK (.apk).
 #
-# Важно про подпись: здесь используется debug-ключ, который создаётся заново на каждой
-# сборочной машине. APK с другим ключом нельзя поставить поверх уже установленного —
-# Android потребует удалить приложение, а вместе с ним удалятся данные пользователя.
-# Для обновлений без потери данных нужен постоянный ключ (см. android/README.md).
+# Подпись. Чтобы новая версия ставилась поверх установленной без потери данных, она должна
+# быть подписана тем же ключом. Добавьте в Secrets репозитория:
+#   KEYSTORE_BASE64      — base64 -w0 android/keystore/fitapp-release.jks
+#   KEYSTORE_PROPERTIES  — содержимое android/keystore/keystore.properties
+# Без этих секретов соберётся debug-вариант: его нельзя поставить поверх release-версии.
 
 name: Build universal APK
 
@@ -50,6 +49,20 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PROPERTIES" ]; then
+            mkdir -p android/keystore
+            echo "$KEYSTORE_BASE64" | base64 -d > android/keystore/fitapp-release.jks
+            printf '%s\n' "$KEYSTORE_PROPERTIES" > android/keystore/keystore.properties
+            echo "Ключ подписи восстановлен: будет собран release."
+          else
+            echo "::warning::Секреты с ключом подписи не заданы — будет собран debug-вариант."
+          fi
+
       - name: Build web bundle and APK
         run: bash scripts/build-apk.sh
 
@@ -57,5 +70,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FitApp-universal-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

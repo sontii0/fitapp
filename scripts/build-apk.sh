@@ -6,7 +6,8 @@
 # 3. Сборка APK через Gradle (нужны JDK 17, Android SDK и gradle в PATH).
 #
 # Использование:  bash scripts/build-apk.sh
-# Результат:      android/app/build/outputs/apk/debug/app-debug.apk
+# Результат:      android/app/build/outputs/apk/release/app-release.apk (с ключом подписи)
+#                 или .../apk/debug/app-debug.apk (без ключа)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,9 +32,17 @@ cp -r out "$ASSETS/www"
 rm -rf "$ASSETS/www/download"
 echo "web bundle: $(du -sh "$ASSETS/www" | cut -f1)"
 
-if command -v gradle >/dev/null 2>&1; then
+if ! command -v gradle >/dev/null 2>&1; then
+  echo "gradle не найден: веб-часть готова, APK соберите командой 'gradle -p android assembleRelease'"
+  exit 0
+fi
+
+# Есть постоянный ключ — собираем подписанный release; нет — отладочный вариант.
+if [ -f android/keystore/keystore.properties ]; then
+  gradle -p android assembleRelease --console=plain
+  ls -la android/app/build/outputs/apk/release/
+else
+  echo "ВНИМАНИЕ: ключа подписи нет (android/keystore) — собирается debug-вариант."
   gradle -p android assembleDebug --console=plain
   ls -la android/app/build/outputs/apk/debug/
-else
-  echo "gradle не найден: веб-часть готова, APK соберите командой 'gradle -p android assembleDebug'"
 fi

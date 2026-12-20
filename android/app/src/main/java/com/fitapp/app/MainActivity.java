@@ -4,7 +4,11 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -77,6 +81,7 @@ public class MainActivity extends Activity {
         settings.setTextZoom(100); // системный масштаб шрифта не должен ломать вёрстку
         web.setBackgroundColor(0xFF070707);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.addJavascriptInterface(new Bridge(), "FitAppNative");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -120,6 +125,32 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Методы, доступные интерфейсу как window.FitAppNative. Вызываются не из UI-потока. */
+    private class Bridge {
+        @JavascriptInterface
+        public void keepScreenOn(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void haptic(int ms) {
+            try {
+                Vibrator vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (vibrator == null || !vibrator.hasVibrator()) return;
+                int duration = Math.max(1, Math.min(ms, 400));
+                vibrator.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception ignored) {
+                // вибрация — необязательное удобство
+            }
+        }
+    }
+
     /** Отдаёт файл из assets/www по пути запроса. */
     private WebResourceResponse serveAsset(String path) {
         if (path == null || path.isEmpty()) path = "/";
@@ -160,13 +191,22 @@ public class MainActivity extends Activity {
         if (web != null) web.saveState(outState);
     }
 
+    /**
+     * Системная «Назад»: сначала спрашиваем интерфейс (закрыть окно, поставить тренировку
+     * на паузу, вернуться на главную). Если закрывать нечего — приложение сворачивается,
+     * а не уничтожается: состояние остаётся в памяти.
+     */
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
+        if (web == null) {
             super.onBackPressed();
+            return;
         }
+        web.evaluateJavascript(
+                "(function(){try{return !!(window.__fitappBack&&window.__fitappBack())}catch(e){return false}})()",
+                value -> {
+                    if (!"true".equals(value)) moveTaskToBack(true);
+                });
     }
 
     @Override

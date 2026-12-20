@@ -158,7 +158,7 @@
 - [x] `git diff --check` — без whitespace-ошибок.
 - [ ] Expo Doctor — 18/20 checks прошли; два проверки требуют Expo API/React Native Directory и завершились сетевым отказом среды.
 - [ ] Вручную проверить старт / изменение / force-stop / восстановление / завершение / историю на Android и iOS.
-- [ ] Установить и проверить APK и ABI-список. В текущем sandbox нет `java`, `ANDROID_HOME` и `ANDROID_SDK_ROOT`, поэтому нативная Gradle-сборка и установка APK здесь невозможны; универсальный workflow подготовлен, но артефакт не создан.
+- [ ] Установить и проверить APK и ABI-список. В текущем sandbox нет `java`, `ANDROID_HOME` и `ANDROID_SDK_ROOT`, поэтому нативная Gradle-сборка и установка APK здесь невозможны. GitHub Actions workflow подготовлен, но текущий запуск не дал артефакта: dispatch API вернул HTTP 422 `Workflow does not have 'workflow_dispatch' trigger`; два push-запуска текущей ветки завершились мгновенно без jobs/logs. Ранее успешный APK-run относится к другой ветке/commit и не считается проверкой этого состояния.
 
 ## Следующие этапы (приоритет)
 

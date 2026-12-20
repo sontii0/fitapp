@@ -187,7 +187,7 @@ export default function NotificationsScreen() {
 
       {settingsOpen && settings && (
         <View style={[StyleSheet.absoluteFill, s.overlay]}>
-          <Press label="Закрыть настройки" onPress={() => setSettingsOpen(false)} style={StyleSheet.absoluteFill} />
+          <Press label="Закрыть настройки" onPress={() => setSettingsOpen(false)} style={StyleSheet.absoluteFill}><View style={StyleSheet.absoluteFill} /></Press>
           <Glass style={[s.settings, { bottom: insets.bottom + 16 }]}>
             <T style={{ fontSize: 19, marginBottom: 6 }}>Настройки уведомлений</T>
             {(Object.keys(settings) as NotifCategory[]).map((k) => (

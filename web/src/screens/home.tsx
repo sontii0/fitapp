@@ -105,12 +105,14 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
         >
           <Card className="min-h-[256px]" onClick={() => startSession(nextDay)}>
             <img
-              src="images/session.jpg"
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-[0.55]"
+              src="/images/session.jpg"
+              alt="Full Body тренировка"
+              loading="eager"
+              decoding="async"
+              className="absolute inset-0 z-0 h-full w-full object-cover opacity-[0.62]"
               style={{ objectPosition: "50% 62%" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
+            <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/55 to-black/25" />
             <div className="relative z-10 flex min-h-[256px] flex-col justify-between gap-6 p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-bone backdrop-blur-md">
@@ -485,9 +487,9 @@ function MuscleMap({ muscles }: { muscles: string[] }) {
 
       <div className="relative mx-auto mt-4 w-full max-w-[250px]">
         <AnimatePresence mode="wait">
-          <motion.img
+            <motion.img
             key={view}
-            src={view === "front" ? "images/anatomy-front.jpg" : "images/anatomy-back.jpg"}
+            src={view === "front" ? "/images/anatomy-front.jpg" : "/images/anatomy-back.jpg"}
             alt={view === "front" ? "Анатомическая карта спереди" : "Анатомическая карта сзади"}
             initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}

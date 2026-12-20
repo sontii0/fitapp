@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons as MCI } from '@expo/vector-icons';
 import { BlurTargetView } from 'expo-blur';
 import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeInDown, FadeOut, LinearTransition, useAnimatedReaction, useAnimatedScrollHandler,
   useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,8 @@ import { useProfile } from '../profile';
 import { Avatar } from '../profile/ui';
 import { c } from '../theme';
 import { BlurTarget, Glass, Press, T } from '../ui';
+
+const sessionCardImg = require('../../assets/refs/session_card.jpg');
 
 const enter = (i: number) => FadeInDown.delay(100 + i * 90).duration(600).easing(Easing.out(Easing.cubic));
 
@@ -156,7 +158,9 @@ export default function Home() {
           </Animated.View>
 
           <Animated.View entering={enter(3)} layout={LinearTransition.springify().damping(20)}>
-            <Glass style={s.card}>
+            <Glass style={s.fullBodyCard}>
+              <Image source={sessionCardImg} style={s.fullBodyImg} resizeMode="cover" />
+              <View pointerEvents="none" style={s.fullBodyScrim} />
               <View style={s.row}><Ionicons name="barbell-outline" size={22} color="#BDBDBB" /><T style={s.label}>{wk.label}</T></View>
               <T style={{ fontSize: 32, marginTop: 8 }}>{wk.title}</T>
               <T style={{ color: c.muted, marginTop: 2 }}>{wk.muscles}</T>
@@ -219,6 +223,9 @@ const s = StyleSheet.create({
   square: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: c.text },
   card: { padding: 18 },
+  fullBodyCard: { padding: 20, minHeight: 240, justifyContent: 'space-between', backgroundColor: '#0B0B0D' },
+  fullBodyImg: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', opacity: 0.62 },
+  fullBodyScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(5,5,6,0.48)' },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: c.line, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 },
   chipDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.text },
   track: { height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.09)', overflow: 'hidden' },

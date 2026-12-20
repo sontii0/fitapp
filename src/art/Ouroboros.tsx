@@ -1,18 +1,15 @@
 import { useEffect } from 'react';
-import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { c, font } from '../theme';
-
-const { width: SW, height: SH } = Dimensions.get('window');
 
 // Уроборос как тонкий векторный знак: кольцо-змея с «чешуёй» и маленькой головой.
 export function OuroborosMark({ size = 24, color = c.muted }: { size?: number; color?: string }) {
@@ -56,25 +53,41 @@ export function OuroborosDivider() {
   );
 }
 
-// Загрузочный экран на основе оригинального монохромного референса скульптуры (assets/refs/splash_sculpture.jpg)
-export function Loader() {
+const splashSculpture = require('../../assets/refs/splash_sculpture.jpg');
+
+// Загрузочный экран FitApp: высокодетальная ч/б скульптура, мягкое затемнение низа,
+// знак уробороса, фирменный заголовок и плавная полоса загрузки.
+export function Loader({
+  fontsReady = true,
+  indeterminate = false,
+  durationMs = 2000,
+}: {
+  fontsReady?: boolean;
+  indeterminate?: boolean;
+  durationMs?: number;
+}) {
   const imgOpacity = useSharedValue(0);
-  const imgScale = useSharedValue(1.04);
+  const imgScale = useSharedValue(1.06);
   const titleOpacity = useSharedValue(0);
-  const barProgress = useSharedValue(0);
+  const barProgress = useSharedValue(0.06);
 
   useEffect(() => {
     imgOpacity.value = withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) });
-    imgScale.value = withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
-    titleOpacity.value = withDelay(260, withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) }));
-    barProgress.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
-        withTiming(0.2, { duration: 900, easing: Easing.inOut(Easing.ease) })
-      ),
-      -1
-    );
-  }, [imgOpacity, imgScale, titleOpacity, barProgress]);
+    imgScale.value = withTiming(1, { duration: 1800, easing: Easing.out(Easing.cubic) });
+    titleOpacity.value = withDelay(220, withTiming(1, { duration: 550, easing: Easing.out(Easing.cubic) }));
+    if (indeterminate) {
+      barProgress.value = withRepeat(
+        withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.cubic) }),
+        -1,
+        true
+      );
+    } else {
+      barProgress.value = withDelay(
+        120,
+        withTiming(1, { duration: Math.max(800, durationMs - 200), easing: Easing.bezier(0.22, 1, 0.36, 1) })
+      );
+    }
+  }, [imgOpacity, imgScale, titleOpacity, barProgress, indeterminate, durationMs]);
 
   const imgStyle = useAnimatedStyle(() => ({
     opacity: imgOpacity.value,
@@ -82,7 +95,7 @@ export function Loader() {
   }));
   const titleStyle = useAnimatedStyle(() => ({
     opacity: titleOpacity.value,
-    transform: [{ translateY: (1 - titleOpacity.value) * 8 }],
+    transform: [{ translateY: (1 - titleOpacity.value) * 10 }],
   }));
   const barStyle = useAnimatedStyle(() => ({
     width: `${Math.round(barProgress.value * 100)}%`,
@@ -90,14 +103,23 @@ export function Loader() {
 
   return (
     <View style={s.loader}>
-      <Animated.Image
-        source={require('../../assets/refs/splash_sculpture.jpg')}
-        style={[s.sculpture, imgStyle]}
-        resizeMode="cover"
-      />
+      <Animated.View style={[StyleSheet.absoluteFillObject, imgStyle]}>
+        <Image source={splashSculpture} style={s.sculpture} resizeMode="cover" />
+      </Animated.View>
+
+      {/* Плавное многоступенчатое затемнение к низу экрана */}
+      <View pointerEvents="none" style={s.scrimWrap}>
+        <View style={[s.scrimBand, { opacity: 0.25 }]} />
+        <View style={[s.scrimBand, { opacity: 0.55 }]} />
+        <View style={[s.scrimBand, { opacity: 0.86 }]} />
+        <View style={[s.scrimBand, { opacity: 0.98 }]} />
+      </View>
+
       <View style={s.bottomOverlay}>
         <Animated.View style={[s.titleWrap, titleStyle]}>
-          <Text style={s.brand}>FITAPP</Text>
+          <OuroborosMark size={28} color={c.text} />
+          <Text style={[s.brand, fontsReady && { fontFamily: font.medium }]}>FITAPP</Text>
+          <Text style={[s.tagline, fontsReady && { fontFamily: font.regular }]}>СИЛА В ПОВТОРЕНИИ</Text>
           <View style={s.track}>
             <Animated.View style={[s.fill, barStyle]} />
           </View>
@@ -110,32 +132,49 @@ export function Loader() {
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, opacity: 0.7 },
   line: { flex: 1, height: StyleSheet.hairlineWidth * 2, backgroundColor: c.line },
-  loader: { flex: 1, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' },
-  sculpture: { width: SW, height: SH, position: 'absolute', top: 0, left: 0 },
-  bottomOverlay: {
+  loader: { flex: 1, backgroundColor: '#000000', overflow: 'hidden' },
+  sculpture: { width: '100%', height: '100%' },
+  scrimWrap: {
     position: 'absolute',
-    bottom: 64,
     left: 0,
     right: 0,
+    bottom: 0,
+    height: '44%',
+  },
+  scrimBand: { flex: 1, backgroundColor: '#050506' },
+  bottomOverlay: {
+    position: 'absolute',
+    bottom: 58,
+    left: 24,
+    right: 24,
     alignItems: 'center',
   },
-  titleWrap: { alignItems: 'center', gap: 14 },
+  titleWrap: { alignItems: 'center', gap: 10 },
   brand: {
     color: c.text,
-    fontFamily: font.medium,
-    fontSize: 22,
+    fontSize: 26,
+    fontWeight: '500',
     letterSpacing: 10,
+    paddingLeft: 10,
+  },
+  tagline: {
+    color: c.secondary,
+    fontSize: 10.5,
+    letterSpacing: 4.5,
+    paddingLeft: 4.5,
+    marginBottom: 8,
+    opacity: 0.72,
   },
   track: {
-    width: 120,
-    height: 1.5,
+    width: 192,
+    height: 3,
     backgroundColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 1,
+    borderRadius: 999,
     overflow: 'hidden',
   },
   fill: {
-    height: 1.5,
+    height: 3,
     backgroundColor: c.text,
-    borderRadius: 1,
+    borderRadius: 999,
   },
 });

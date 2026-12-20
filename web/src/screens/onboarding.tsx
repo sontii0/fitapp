@@ -55,10 +55,10 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       className="grain fixed inset-0 z-[65] overflow-y-auto bg-ink"
     >
       <img
-        src="images/sculpture.jpg"
+        src="/images/splash-sculpture.jpg"
         alt=""
-        className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] w-full object-cover opacity-30"
-        style={{ objectPosition: "50% 30%" }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] w-full object-cover opacity-35"
+        style={{ objectPosition: "50% 22%" }}
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[46vh] bg-gradient-to-b from-transparent via-ink/70 to-ink" />
 

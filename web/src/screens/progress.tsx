@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Lock, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Head, SectionLabel } from "@/components/head";
-import { Sisyphus } from "@/components/sisyphus";
+
 import { Card, Num, Pill, Press } from "@/components/ui";
 import { EASE_OUT, SNAP, SPRING } from "@/lib/motion";
 import { useApp } from "@/lib/store";
@@ -100,23 +100,7 @@ export function ProgressScreen(_: ScreenProps) {
         }
       />
 
-      {/* Сизиф: медленный вечный подъём — метафора прогрессии */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ ...SPRING, delay: 0.06 }}
-        className="mt-5 px-5"
-      >
-        <Card className="h-[250px]">
-          <Sisyphus />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-end p-5 text-right">
-            <p className="max-w-[196px] text-[16px] leading-snug font-light text-bone">
-              Камень каждый раз тяжелее. Шаг — каждый раз тот же.
-            </p>
-            <p className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-steel">FitApp · прогрессия</p>
-          </div>
-        </Card>
-      </motion.div>
+
 
       <div className="no-bar mt-5 flex gap-2 overflow-x-auto px-5 pb-1">
         {PERIODS.map((p) => (
@@ -187,7 +171,7 @@ export function ProgressScreen(_: ScreenProps) {
 
         {/* Измерения */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.16 }}>
-          <SectionLabel right="последнее замера">Измерения тела</SectionLabel>
+          <SectionLabel right="последний замер">Измерения тела</SectionLabel>
           <Card className="p-5">
             <div className="grid grid-cols-2 gap-4">
               {[

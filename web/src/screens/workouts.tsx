@@ -55,7 +55,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
         }
       />
 
-      <div className="mt-5 flex gap-2 px-5">
+      <div className="mt-5 flex flex-wrap gap-2 px-5">
         <Pill active={tab === "plan"} onClick={() => setTab("plan")} layoutId="wt">
           Моя программа
         </Pill>
@@ -194,11 +194,11 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
                 {list.slice(0, 60).map((e, i) => (
                   <motion.button
                     key={e.name}
-                    layoutId={`ex-${e.name}`}
+                    type="button"
                     onClick={() => setDetail(e.name)}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: Math.min(i, 10) * 0.03, ...SNAP }}
+                    transition={{ delay: Math.min(i, 10) * 0.025, ...SNAP }}
                     className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5 text-left"
                   >
                     <span className="min-w-0 flex-1">
@@ -232,7 +232,9 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
             onClick={() => setDetail(null)}
           >
             <motion.div
-              layoutId={`ex-${detailEx.name}`}
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
               transition={HEAVY}
               onClick={(e) => e.stopPropagation()}
               className="no-bar mt-auto max-h-[86dvh] w-full max-w-[500px] overflow-y-auto rounded-t-[30px] border-t border-white/12 bg-[#0c0d0f] px-5 pb-8 pt-5"

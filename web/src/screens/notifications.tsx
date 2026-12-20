@@ -183,7 +183,7 @@ export function NotificationsScreen({ go }: ScreenProps) {
         {today.length > 0 && (
           <>
             <SectionLabel>Сегодня</SectionLabel>
-            <div className="mb-5 space-y-2.5">
+            <div className="mb-5 flex flex-col gap-2.5">
               <AnimatePresence initial={false}>
                 {today.map((n) => (
                   <Row key={n.id} n={n} onOpen={markRead} onDelete={removeNotif} go={go} />
@@ -196,7 +196,7 @@ export function NotificationsScreen({ go }: ScreenProps) {
         {earlier.length > 0 && (
           <>
             <SectionLabel>Ранее</SectionLabel>
-            <div className="space-y-2.5">
+            <div className="flex flex-col gap-2.5">
               <AnimatePresence initial={false}>
                 {earlier.map((n) => (
                   <Row key={n.id} n={n} onOpen={markRead} onDelete={removeNotif} go={go} />
@@ -230,10 +230,10 @@ function Row({
   };
   return (
     <motion.div
-      layout
+      layout="position"
       initial={{ opacity: 0, y: 14, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, x: -40, height: 0, marginBottom: 0 }}
+      exit={{ opacity: 0, x: -32, scale: 0.97 }}
       transition={SNAP}
       className="overflow-hidden"
     >

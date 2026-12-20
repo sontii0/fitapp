@@ -4,10 +4,13 @@ import { Pressable, StyleProp, StyleSheet, Text, TextProps, View, ViewStyle } fr
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { c, font } from './theme';
 
-// Android размывает только то, что лежит внутри BlurTargetView (фон).
 export const BlurTarget = createContext<RefObject<ComponentRef<typeof View> | null> | undefined>(undefined);
 
-export function Glass({ children, style, blur = 28 }: { children: ReactNode; style?: StyleProp<ViewStyle>; blur?: number }) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+// По умолчанию blur=0: на Android BlurView внутри ScrollView создаёт прямоугольные артефакты.
+// Полупрозрачное стекло с тонкой границей выглядит чисто и быстро, а BlurView остаётся только на TabBar.
+export function Glass({ children, style, blur = 0 }: { children: ReactNode; style?: StyleProp<ViewStyle>; blur?: number }) {
   const target = useContext(BlurTarget);
   return (
     <View style={[s.glass, style]}>
@@ -21,10 +24,16 @@ export function Press({ children, onPress, label, style }: { children: ReactNode
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      onPressIn={() => { scale.value = withSpring(0.96); }} onPressOut={() => { scale.value = withSpring(1); }}>
-      <Animated.View style={[style, anim]}>{children}</Animated.View>
-    </Pressable>
+    <AnimatedPressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      onPressIn={() => { scale.value = withSpring(0.96); }}
+      onPressOut={() => { scale.value = withSpring(1); }}
+      style={[style, anim]}
+    >
+      {children}
+    </AnimatedPressable>
   );
 }
 
@@ -33,5 +42,5 @@ export function T({ style, medium, ...p }: TextProps & { medium?: boolean }) {
 }
 
 const s = StyleSheet.create({
-  glass: { overflow: 'hidden', borderRadius: 28, borderWidth: 1, borderColor: c.line, backgroundColor: c.glass },
+  glass: { overflow: 'hidden', borderRadius: 24, borderWidth: 1, borderColor: c.line, backgroundColor: 'rgba(18,18,20,0.92)' },
 });

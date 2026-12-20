@@ -20,10 +20,10 @@ const FOODS: Food[] = [
   { name: "Рис бурый, 150 г", slot: "Обед", kcal: 350, p: 8, c: 72, f: 3 },
   { name: "Куриная грудка, 180 г", slot: "Обед", kcal: 295, p: 56, c: 0, f: 6 },
   { name: "Говядина постная, 150 г", slot: "Обед", kcal: 275, p: 46, c: 0, f: 9 },
-  { name: "Лосось, 150 г", slot: "Ужина", kcal: 310, p: 34, c: 0, f: 19 },
-  { name: "Треска на пару, 200 г", slot: "Ужина", kcal: 200, p: 42, c: 0, f: 2 },
+  { name: "Лосось, 150 г", slot: "Ужин", kcal: 310, p: 34, c: 0, f: 19 },
+  { name: "Треска на пару, 200 г", slot: "Ужин", kcal: 200, p: 42, c: 0, f: 2 },
   { name: "Киноа, 120 г", slot: "Обед", kcal: 145, p: 5, c: 26, f: 2 },
-  { name: "Брокколи на пару, 150 г", slot: "Ужина", kcal: 55, p: 5, c: 8, f: 1 },
+  { name: "Брокколи на пару, 150 г", slot: "Ужин", kcal: 55, p: 5, c: 8, f: 1 },
   { name: "Авокадо, 100 г", slot: "Перекус", kcal: 160, p: 2, c: 9, f: 15 },
   { name: "Банан, 1 шт", slot: "Перекус", kcal: 105, p: 1, c: 27, f: 0 },
   { name: "Арахисовая паста, 30 г", slot: "Перекус", kcal: 175, p: 7, c: 6, f: 15 },
@@ -36,8 +36,8 @@ const FOODS: Food[] = [
   { name: "Индейка, 150 г", slot: "Обед", kcal: 225, p: 46, c: 0, f: 3 },
   { name: "Тунец в собственном соку, 100 г", slot: "Обед", kcal: 115, p: 26, c: 0, f: 1 },
   { name: "Сыр твёрдый, 40 г", slot: "Перекус", kcal: 145, p: 10, c: 1, f: 11 },
-  { name: "Овощной салат, 200 г", slot: "Ужина", kcal: 70, p: 3, c: 8, f: 3 },
-  { name: "Кефир 1%, 250 мл", slot: "Ужина", kcal: 125, p: 8, c: 12, f: 5 },
+  { name: "Овощной салат, 200 г", slot: "Ужин", kcal: 70, p: 3, c: 8, f: 3 },
+  { name: "Кефир 1%, 250 мл", slot: "Ужин", kcal: 125, p: 8, c: 12, f: 5 },
   { name: "Паста цельнозерновая, 100 г", slot: "Обед", kcal: 350, p: 14, c: 66, f: 3 },
   { name: "Омлет из 3 яиц", slot: "Завтрак", kcal: 240, p: 20, c: 2, f: 17 },
   { name: "Шоколад тёмный 85%, 20 г", slot: "Перекус", kcal: 115, p: 2, c: 6, f: 9 },
@@ -108,10 +108,10 @@ export function NutritionScreen(_: ScreenProps) {
       <div className="mt-5 flex flex-col gap-6 px-5">
         {/* Калории */}
         <Card className="p-5">
-          <div className="flex items-center gap-5">
-            <Ring value={kcal / goal} size={126} stroke={8} color={kcal > goal ? "#E8E6E1" : "#F4F4F2"}>
-              <Num value={kcal} className="text-[26px] leading-none font-light text-bone" />
-              <span className="mt-1 text-[10.5px] text-ash">ккал</span>
+          <div className="flex items-center gap-4 sm:gap-5">
+            <Ring value={kcal / goal} size={112} stroke={7} color={kcal > goal ? "#E8E6E1" : "#F4F4F2"}>
+              <Num value={kcal} className="text-[23px] leading-none font-light text-bone" />
+              <span className="mt-1 text-[10px] text-ash">ккал</span>
             </Ring>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-[0.2em] text-ash">Осталось</p>
@@ -157,15 +157,15 @@ export function NutritionScreen(_: ScreenProps) {
               transition={{ ...SPRING, delay: 0.14 + si * 0.05 }}
             >
               <SectionLabel right={items.length ? `${slotKcal} ккал` : undefined}>{slot}</SectionLabel>
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2">
                 <AnimatePresence initial={false}>
                   {items.map((m) => (
                     <motion.div
                       key={m.id}
-                      layout
-                      initial={{ opacity: 0, y: -12, scale: 0.98 }}
+                      layout="position"
+                      initial={{ opacity: 0, y: -10, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: -30, height: 0, marginBottom: 0 }}
+                      exit={{ opacity: 0, x: -24, scale: 0.97 }}
                       transition={SNAP}
                       className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3.5"
                     >

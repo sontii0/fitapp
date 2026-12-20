@@ -24,14 +24,12 @@ import { Glass, Press, T } from '../ui';
 const MacroBar = ({ label, value, target }: { label: string; value: number; target: number }) => {
   const pct = Math.min(100, target > 0 ? Math.round((value / target) * 100) : 0);
   return (
-    <View style={{ gap: 6, flex: 1 }}>
-      <View style={s.between}>
-        <T style={{ fontSize: 12, color: c.muted }}>{label}</T>
-        <T style={{ fontSize: 12, color: c.secondary }}>{value}/{target} г</T>
-      </View>
+    <View style={{ gap: 5, flex: 1 }}>
+      <T numberOfLines={1} style={{ fontSize: 11.5, color: c.muted }}>{label}</T>
       <View style={s.track}>
         <View style={[s.fill, { width: `${pct}%` }]} />
       </View>
+      <T numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 12, color: c.secondary }}>{value}/{target} г</T>
     </View>
   );
 };
@@ -105,49 +103,47 @@ export default function Nutrition() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           padding: 20,
-          paddingTop: insets.top + 16,
-          paddingBottom: insets.bottom + 130,
+          paddingTop: insets.top + 14,
+          paddingBottom: insets.bottom + 120,
           gap: space.lg,
           maxWidth: 500,
           width: '100%',
           alignSelf: 'center',
         }}
       >
-        <Animated.View entering={FadeInDown.duration(400)}>
-          <T style={{ fontSize: 34 }}>Питание</T>
-          <T style={{ color: c.muted }}>Расчёт нормы по вашему профилю ({profile.weightKg} кг)</T>
-        </Animated.View>
+        <View>
+          <T style={{ fontSize: 32 }}>Питание</T>
+          <T style={{ color: c.muted, fontSize: 14 }}>Расчёт нормы по вашему профилю ({profile.weightKg} кг)</T>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(80).duration(450)}>
-          <Glass style={s.summary}>
-            <View style={s.between}>
-              <View>
-                <T style={{ color: c.muted, fontSize: 12, letterSpacing: 1.5 }}>СЕГОДНЯ</T>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-                  <T medium style={{ fontSize: 40 }}>{totals.kcal}</T>
-                  <T style={{ color: c.muted, fontSize: 16 }}>/ {target.kcal} ккал</T>
-                </View>
-              </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <T style={{ color: c.muted, fontSize: 12 }}>ОСТАТОК</T>
-                <T medium style={{ fontSize: 22, color: left >= 0 ? c.text : c.warning }}>
-                  {left >= 0 ? left : `+${Math.abs(left)}`}
-                </T>
+        <Glass style={s.summary}>
+          <View style={s.between}>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <T style={{ color: c.muted, fontSize: 11.5, letterSpacing: 1.5 }}>СЕГОДНЯ</T>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 6 }}>
+                <T medium style={{ fontSize: 38 }}>{totals.kcal}</T>
+                <T style={{ color: c.muted, fontSize: 15 }}>/ {target.kcal} ккал</T>
               </View>
             </View>
-            <View style={s.trackBig}>
-              <View style={[s.fillBig, { width: `${kcalPct}%` }]} />
+            <View style={{ alignItems: 'flex-end' }}>
+              <T style={{ color: c.muted, fontSize: 11.5 }}>ОСТАТОК</T>
+              <T medium style={{ fontSize: 22, color: left >= 0 ? c.text : c.warning }}>
+                {left >= 0 ? left : `+${Math.abs(left)}`}
+              </T>
             </View>
-            <View style={s.macros}>
-              <MacroBar label="Белки" value={totals.protein} target={target.protein} />
-              <MacroBar label="Жиры" value={totals.fat} target={target.fat} />
-              <MacroBar label="Углеводы" value={totals.carbs} target={target.carbs} />
-            </View>
-          </Glass>
-        </Animated.View>
+          </View>
+          <View style={s.trackBig}>
+            <View style={[s.fillBig, { width: `${kcalPct}%` }]} />
+          </View>
+          <View style={s.macros}>
+            <MacroBar label="Белки" value={totals.protein} target={target.protein} />
+            <MacroBar label="Жиры" value={totals.fat} target={target.fat} />
+            <MacroBar label="Углеводы" value={totals.carbs} target={target.carbs} />
+          </View>
+        </Glass>
 
-        <Animated.View entering={FadeInDown.delay(140).duration(450)} style={{ gap: 10 }}>
-          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>ДОБАВИТЬ ПРОДУКТ</T>
+        <View style={{ gap: 10 }}>
+          <T style={{ fontSize: 12.5, color: c.muted, letterSpacing: 1.5 }}>ДОБАВИТЬ ПРОДУКТ</T>
           <TextInput
             style={s.input}
             placeholder="Поиск продукта..."
@@ -157,7 +153,7 @@ export default function Nutrition() {
           />
           {selected && (
             <Glass style={s.selectedCard}>
-              <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ gap: 4 }}>
                 <T medium>{selected.name}</T>
                 <T style={{ color: c.muted, fontSize: 12 }}>
                   {selected.kcal} ккал · Б {selected.protein} · Ж {selected.fat} · У {selected.carbs} на 100 г
@@ -173,7 +169,7 @@ export default function Nutrition() {
                 />
                 <T style={{ color: c.muted, fontSize: 13 }}>г</T>
                 <Press label="Добавить" style={s.addBtn} onPress={() => handleAdd(selected)}>
-                  <T medium style={{ color: '#000', fontSize: 13 }}>+</T>
+                  <T medium style={{ color: '#070707', fontSize: 14 }}>Добавить</T>
                 </Press>
               </View>
             </Glass>
@@ -193,10 +189,10 @@ export default function Nutrition() {
               </Press>
             ))}
           </View>
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(200).duration(450)} style={{ gap: 10 }}>
-          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>
+        <View style={{ gap: 10 }}>
+          <T style={{ fontSize: 12.5, color: c.muted, letterSpacing: 1.5 }}>
             ЗАПИСИ ЗА СЕГОДНЯ ({todayEntries.length})
           </T>
           {todayEntries.length === 0 ? (
@@ -221,7 +217,7 @@ export default function Nutrition() {
               </Animated.View>
             ))
           )}
-        </Animated.View>
+        </View>
       </ScrollView>
       <TabBar current="nutrition" />
     </Backdrop>
@@ -248,9 +244,7 @@ const s = StyleSheet.create({
   },
   selectedCard: {
     padding: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    gap: 12,
     borderColor: c.lineStrong,
     borderRadius: radius.md,
   },
@@ -258,19 +252,20 @@ const s = StyleSheet.create({
     fontFamily: font.medium,
     fontSize: 15,
     color: c.text,
-    width: 58,
+    width: 64,
     textAlign: 'center',
     borderWidth: 1,
     borderColor: c.lineStrong,
     borderRadius: radius.sm,
-    paddingVertical: 6,
+    paddingVertical: 7,
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
   addBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    marginLeft: 'auto',
+    borderRadius: radius.sm,
     backgroundColor: c.text,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
     alignItems: 'center',
     justifyContent: 'center',
   },

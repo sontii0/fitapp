@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Loader } from '../art/Ouroboros';
@@ -132,7 +132,7 @@ export default function WorkoutSession() {
 
   return (
     <Backdrop>
-      <View style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -218,7 +218,7 @@ export default function WorkoutSession() {
             <T medium style={{ color: '#000', fontSize: 16 }}>Завершить тренировку</T>
           </Press>
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
     </Backdrop>
   );
 }

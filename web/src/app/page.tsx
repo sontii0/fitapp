@@ -80,7 +80,7 @@ function Shell() {
             exit="exit"
             transition={screenTransition}
             className={`no-bar relative h-[100dvh] overflow-x-hidden bg-ink bg-[radial-gradient(120%_90%_at_50%_-25%,rgba(255,255,255,0.08),transparent_65%)] ${
-              tab === "coach" ? "overflow-hidden" : "overflow-y-auto pb-[130px]"
+              tab === "coach" ? "overflow-hidden" : "overflow-y-auto pb-[112px]"
             }`}
           >
             {loading ? <LoadingScreen /> : screen()}

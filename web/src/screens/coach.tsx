@@ -50,7 +50,10 @@ export function CoachScreen(_: ScreenProps) {
   const kcal = meals.filter((m) => m.date === today).reduce((s, m) => s + m.kcal, 0);
 
   return (
-    <div className="flex h-[100dvh] flex-col pb-[88px]">
+    <div
+      className="flex h-[100dvh] flex-col"
+      style={{ paddingBottom: "calc(88px + env(safe-area-inset-bottom, 0px))" }}
+    >
       <div className="shrink-0">
         <Head
           title="AI-тренер"
@@ -96,7 +99,7 @@ export function CoachScreen(_: ScreenProps) {
                 className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[86%] rounded-[22px] px-4 py-3 text-[14px] leading-relaxed ${
+                  className={`max-w-[86%] whitespace-pre-wrap break-words rounded-[22px] px-4 py-3 text-[14px] leading-relaxed ${
                     m.role === "user"
                       ? "rounded-br-[8px] bg-bone text-ink"
                       : "rounded-bl-[8px] border border-white/[0.09] bg-white/[0.045] text-bone"

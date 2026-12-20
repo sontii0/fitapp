@@ -210,7 +210,10 @@ export function SessionScreen({ day, onExit, onFinished }: { day: PlanDayLite; o
   }
 
   return (
-    <div className="grain relative flex min-h-dvh flex-col px-5 pt-12 pb-8">
+    <div
+      className="grain relative flex min-h-dvh flex-col px-5 pb-8"
+      style={{ paddingTop: "max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))" }}
+    >
       {/* ——— Шапка сессии ——— */}
       <div className="flex items-center gap-3">
         <Press onClick={onExit} title="Закрыть" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10">

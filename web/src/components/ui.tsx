@@ -102,7 +102,7 @@ export function Pill({
   return (
     <Press onClick={onClick} className="shrink-0">
       <span
-        className={`relative flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] transition-colors duration-300 ${
+        className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] transition-colors duration-300 ${
           active ? "border-transparent" : "border-white/10 text-silver"
         }`}
       >
@@ -113,7 +113,7 @@ export function Pill({
             className="absolute inset-0 rounded-full bg-bone"
           />
         )}
-        <span className={`relative z-10 ${active ? "font-medium text-ink" : ""}`}>{children}</span>
+        <span className={`relative z-10 whitespace-nowrap ${active ? "font-medium text-ink" : ""}`}>{children}</span>
       </span>
     </Press>
   );
@@ -254,20 +254,17 @@ export function Skeleton({ className = "" }: { className?: string }) {
 export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
   return (
     <Press onClick={() => onChange(!on)} whileTap={0.93}>
-      <motion.span
-        layout
-        transition={SNAP}
-        className={`relative flex h-[30px] w-[52px] items-center rounded-full border px-[3px] ${
+      <span
+        className={`relative flex h-[30px] w-[52px] items-center rounded-full border px-[3px] transition-colors duration-200 ${
           on ? "border-bone/70 bg-bone/90" : "border-white/12 bg-white/[0.06]"
         }`}
       >
         <motion.span
-          layout
+          animate={{ x: on ? 22 : 0 }}
           transition={SNAP}
           className={`h-[22px] w-[22px] rounded-full ${on ? "bg-ink" : "bg-white/70"}`}
-          style={{ marginLeft: on ? 22 : 0 }}
         />
-      </motion.span>
+      </span>
     </Press>
   );
 }

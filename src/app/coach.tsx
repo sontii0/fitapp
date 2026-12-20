@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Loader } from '../art/Ouroboros';
@@ -26,6 +26,7 @@ export default function Coach() {
   const { profile, loading } = useProfile();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [input, setInput] = useState('');
+  const [kbOpen, setKbOpen] = useState(false);
   const [workoutsCount, setWorkoutsCount] = useState(0);
   const [kcalToday, setKcalToday] = useState(0);
   const [messages, setMessages] = useState<Msg[]>([
@@ -35,6 +36,12 @@ export default function Coach() {
       text: 'Привет. Я учитываю ваш профиль, текущую программу Full Body, питание и историю тренировок. Задайте вопрос о прогрессии, восстановлении или питании.',
     },
   ]);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKbOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKbOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
 
   useEffect(() => {
     getWorkoutLogs().then((l) => setWorkoutsCount(l.length));
@@ -47,7 +54,7 @@ export default function Coach() {
   useEffect(() => {
     const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
     return () => clearTimeout(t);
-  }, [messages.length]);
+  }, [messages.length, kbOpen]);
 
   if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
@@ -67,7 +74,7 @@ export default function Coach() {
     if (low.includes('вес') || low.includes('прогресс')) {
       return 'Используйте двойную прогрессию: в диапазоне 6–10 повторений удерживайте вес, пока все рабочие подходы не дойдут до 10 повторений с чистой техникой, затем повышайте вес и возвращайтесь к 6–8 повторениям.';
     }
-    return 'Онлайн-модель AI-тренера отвечает по вашим локальным данным о норме калорий, программе Full Body и правилах прогрессии. Спросите о калориях, программе или рабочих весах.';
+    return 'Я отвечаю по вашим локальным данным о норме калорий, программе Full Body и правилах прогрессии. Спросите о калориях, программе или рабочих весах.';
   };
 
   const send = (text: string) => {
@@ -82,36 +89,43 @@ export default function Coach() {
   return (
     <Backdrop>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[s.flex, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 106 }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={[s.flex, { paddingTop: insets.top + 14, paddingBottom: kbOpen ? 10 : insets.bottom + 88 }]}
       >
-        <Animated.View entering={FadeInDown.duration(400)} style={{ paddingHorizontal: 20, marginBottom: 12 }}>
-          <T style={{ fontSize: 34 }}>AI-тренер</T>
-          <T style={{ color: c.muted }}>Контекст: {STATUS[profile.experience]} · {target.kcal} ккал · {workoutsCount} тр.</T>
-        </Animated.View>
+        <View style={{ paddingHorizontal: 20, marginBottom: 10 }}>
+          <T style={{ fontSize: 32 }}>AI-тренер</T>
+          <T style={{ color: c.muted, fontSize: 13.5 }} numberOfLines={1}>
+            Контекст: {STATUS[profile.experience]} · {target.kcal} ккал · {workoutsCount} тр.
+          </T>
+        </View>
 
         <ScrollView
           ref={scrollRef}
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 16 }}
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 10, paddingBottom: 12 }}
         >
           {messages.map((m) => (
             <Animated.View
               key={m.id}
-              entering={FadeInDown.duration(260)}
+              entering={FadeInDown.duration(220)}
               style={[s.msgWrap, m.role === 'user' ? s.msgUser : s.msgBot]}
             >
               <Glass style={[s.bubble, m.role === 'user' && s.bubbleUser]}>
-                <T style={{ fontSize: 15, color: m.role === 'user' ? '#000' : c.text }}>{m.text}</T>
+                <T style={{ fontSize: 15, lineHeight: 21, color: m.role === 'user' ? '#070707' : c.text }}>{m.text}</T>
               </Glass>
             </Animated.View>
           ))}
         </ScrollView>
 
         <View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 8 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0 }}
+            contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+          >
             {PROMPTS.map((p) => (
               <Press key={p} label={p} style={s.chip} onPress={() => send(p)}>
                 <T style={{ fontSize: 12, color: c.secondary }}>{p}</T>
@@ -128,19 +142,19 @@ export default function Coach() {
               onSubmitEditing={() => send(input)}
             />
             <Press label="Отправить" style={s.sendBtn} onPress={() => send(input)}>
-              <Ionicons name="arrow-up" size={18} color="#000" />
+              <Ionicons name="arrow-up" size={18} color="#070707" />
             </Press>
           </View>
         </View>
       </KeyboardAvoidingView>
-      <TabBar current="coach" />
+      {!kbOpen && <TabBar current="coach" />}
     </Backdrop>
   );
 }
 
 const s = StyleSheet.create({
   flex: { flex: 1, maxWidth: 500, width: '100%', alignSelf: 'center' },
-  msgWrap: { maxWidth: '88%' },
+  msgWrap: { maxWidth: '86%' },
   msgUser: { alignSelf: 'flex-end' },
   msgBot: { alignSelf: 'flex-start' },
   bubble: { padding: 14, borderRadius: radius.md },
@@ -164,7 +178,7 @@ const s = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: 16,
     paddingVertical: 11,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
   sendBtn: {
     width: 42,

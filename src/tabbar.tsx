@@ -23,10 +23,10 @@ export function TabBar({ current }: { current: TabKey }) {
 
   return (
     <Animated.View
-      entering={FadeIn.delay(220).duration(420).easing(Easing.out(Easing.cubic))}
-      style={[s.wrap, { width: Math.min(width, 500) - 20, bottom: insets.bottom + 10 }]}
+      entering={FadeIn.delay(180).duration(360).easing(Easing.out(Easing.cubic))}
+      style={[s.wrap, { width: Math.min(width, 500) - 20, bottom: insets.bottom + 8 }]}
     >
-      <Glass style={s.bar}>
+      <Glass blur={24} style={s.bar}>
         {items.map(([activeIcon, icon, name, href, key]) => {
           const isActive = key === current;
           return (
@@ -40,12 +40,13 @@ export function TabBar({ current }: { current: TabKey }) {
               >
                 <Ionicons
                   name={isActive ? activeIcon : icon}
-                  size={22}
+                  size={21}
                   color={isActive ? c.text : c.muted}
                 />
                 <T
                   numberOfLines={1}
-                  style={{ fontSize: 10.5, color: isActive ? c.text : c.muted }}
+                  adjustsFontSizeToFit
+                  style={{ fontSize: 10, color: isActive ? c.text : c.muted }}
                 >
                   {name}
                 </T>
@@ -60,8 +61,8 @@ export function TabBar({ current }: { current: TabKey }) {
 }
 
 const s = StyleSheet.create({
-  wrap: { position: 'absolute', alignSelf: 'center' },
-  bar: { flexDirection: 'row', paddingVertical: 10, paddingHorizontal: 4 },
-  tab: { alignItems: 'center', gap: 3 },
+  wrap: { position: 'absolute', alignSelf: 'center', zIndex: 40 },
+  bar: { flexDirection: 'row', paddingVertical: 9, paddingHorizontal: 4, borderRadius: 26, backgroundColor: 'rgba(12,12,14,0.92)' },
+  tab: { alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 2 },
   indicator: { width: 16, height: 1.5, borderRadius: 1, backgroundColor: c.text, marginTop: 1 },
 });

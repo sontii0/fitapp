@@ -1,10 +1,10 @@
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Loader } from '../art/Ouroboros';
+import { Loader, OuroborosMark } from '../art/Ouroboros';
 import { Backdrop } from '../backdrop';
+import { MuscleMapRN } from '../components/MuscleMapRN';
 import {
   addWeightEntry,
   getWeightEntries,
@@ -14,7 +14,6 @@ import {
   WorkoutLog,
 } from '../data/store';
 import { useProfile } from '../profile';
-import { MuscleMapRN } from '../components/MuscleMapRN';
 import { TabBar } from '../tabbar';
 import { c, font, radius, space } from '../theme';
 import { Glass, Press, T } from '../ui';
@@ -52,51 +51,46 @@ export default function Progress() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           padding: 20,
-          paddingTop: insets.top + 16,
-          paddingBottom: insets.bottom + 130,
+          paddingTop: insets.top + 14,
+          paddingBottom: insets.bottom + 120,
           gap: space.lg,
           maxWidth: 500,
           width: '100%',
           alignSelf: 'center',
         }}
       >
-        <Animated.View entering={FadeInDown.duration(400)} style={s.header}>
+        <View style={s.header}>
           <View style={{ flex: 1 }}>
-            <T style={{ fontSize: 34 }}>Прогресс</T>
-            <T style={{ color: c.muted }}>Цикл тренировок и реальные показатели</T>
+            <T style={{ fontSize: 32 }}>Прогресс</T>
+            <T style={{ color: c.muted, fontSize: 14 }}>Реальные показатели и история</T>
           </View>
-          {/* Contextual Ouroboros reference — symbol of the continuous training loop */}
-          <Image
-            source={require('../../assets/refs/ouroboros_cycle.jpg')}
-            style={s.emblem}
-            resizeMode="contain"
-          />
-        </Animated.View>
+          <OuroborosMark size={34} color={c.silver} />
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(80).duration(450)} style={s.statsRow}>
+        <View style={s.statsRow}>
           <Glass style={s.statCard}>
-            <T style={{ color: c.muted, fontSize: 11, letterSpacing: 1.2 }}>ТРЕНИРОВОК</T>
-            <T medium style={{ fontSize: 28 }}>{logs.length}</T>
+            <T numberOfLines={1} adjustsFontSizeToFit style={s.statLabel}>ТРЕНИРОВОК</T>
+            <T medium numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26 }}>{logs.length}</T>
           </Glass>
           <Glass style={s.statCard}>
-            <T style={{ color: c.muted, fontSize: 11, letterSpacing: 1.2 }}>ТОННАЖ</T>
-            <T medium style={{ fontSize: 28 }}>
+            <T numberOfLines={1} adjustsFontSizeToFit style={s.statLabel}>ТОННАЖ</T>
+            <T medium numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26 }}>
               {totalVolume > 0 ? `${(totalVolume / 1000).toFixed(1)} т` : '0 т'}
             </T>
           </Glass>
           <Glass style={s.statCard}>
-            <T style={{ color: c.muted, fontSize: 11, letterSpacing: 1.2 }}>ВЕС</T>
-            <T medium style={{ fontSize: 28 }}>{currentWeight}</T>
+            <T numberOfLines={1} adjustsFontSizeToFit style={s.statLabel}>ВЕС</T>
+            <T medium numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26 }}>{currentWeight}</T>
           </Glass>
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(110).duration(450)} style={{ gap: 10 }}>
-          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>ПРИОРИТЕТЫ НЕДЕЛИ</T>
+        <View style={{ gap: 10 }}>
+          <T style={s.secTitle}>ПРИОРИТЕТЫ НЕДЕЛИ</T>
           <MuscleMapRN muscles={profile.muscles} />
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(140).duration(450)} style={{ gap: 10 }}>
-          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>ЗАМЕР МАССЫ ТЕЛА</T>
+        <View style={{ gap: 10 }}>
+          <T style={s.secTitle}>ЗАМЕР МАССЫ ТЕЛА</T>
           <Glass style={s.weightBox}>
             <TextInput
               style={s.input}
@@ -107,7 +101,7 @@ export default function Progress() {
               onChangeText={setKgInput}
             />
             <Press label="Сохранить вес" style={s.saveBtn} onPress={handleSaveWeight}>
-              <T medium style={{ color: '#000', fontSize: 14 }}>Сохранить</T>
+              <T medium style={{ color: '#070707', fontSize: 14 }}>Сохранить</T>
             </Press>
           </Glass>
           {weights.length > 0 && (
@@ -120,12 +114,10 @@ export default function Progress() {
               ))}
             </Glass>
           )}
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(200).duration(450)} style={{ gap: 10 }}>
-          <T style={{ fontSize: 13, color: c.muted, letterSpacing: 1.5 }}>
-            ИСТОРИЯ ТРЕНИРОВОК ({logs.length})
-          </T>
+        <View style={{ gap: 10 }}>
+          <T style={s.secTitle}>ИСТОРИЯ ТРЕНИРОВОК ({logs.length})</T>
           {logs.length === 0 ? (
             <Glass style={{ padding: 20, alignItems: 'center', gap: 6 }}>
               <T style={{ color: c.secondary }}>История пока пуста</T>
@@ -137,7 +129,7 @@ export default function Progress() {
             logs.slice(0, 15).map((log) => (
               <Glass key={log.id} style={s.logCard}>
                 <View style={s.between}>
-                  <T medium style={{ fontSize: 16 }}>{log.focus}</T>
+                  <T medium style={{ fontSize: 15.5, flex: 1, paddingRight: 8 }}>{log.focus}</T>
                   <T style={{ color: c.muted, fontSize: 12 }}>{log.date}</T>
                 </View>
                 <T style={{ color: c.muted, fontSize: 13 }}>
@@ -146,7 +138,7 @@ export default function Progress() {
               </Glass>
             ))
           )}
-        </Animated.View>
+        </View>
       </ScrollView>
       <TabBar current="progress" />
     </Backdrop>
@@ -155,9 +147,10 @@ export default function Progress() {
 
 const s = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  emblem: { width: 52, height: 52, opacity: 0.9 },
-  statsRow: { flexDirection: 'row', gap: 10 },
-  statCard: { flex: 1, padding: 14, borderRadius: radius.md, gap: 4 },
+  statsRow: { flexDirection: 'row', gap: 8 },
+  statCard: { flex: 1, padding: 12, borderRadius: radius.md, gap: 4 },
+  statLabel: { color: c.muted, fontSize: 10, letterSpacing: 0.6 },
+  secTitle: { fontSize: 12.5, color: c.muted, letterSpacing: 1.5 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   weightBox: { flexDirection: 'row', gap: 10, padding: 10, borderRadius: radius.md, alignItems: 'center' },
   input: {

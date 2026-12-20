@@ -23,7 +23,7 @@ function greeting() {
 }
 
 export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps & { plan: Plan | null }) {
-  const { profile, sessions, meals, unread, notifications } = useApp();
+  const { profile, sessions, meals, unread } = useApp();
   const reduce = useReducedMotion();
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
@@ -48,13 +48,14 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
   const spark = [...sessions].slice(0, 7).reverse();
   const sparkMax = Math.max(...spark.map((s) => s.volumeKg), 1);
 
-  const lastNote = notifications.find((n) => !n.read);
-
   return (
-    <div className="flex flex-col gap-7 px-5 pt-12">
+    <div
+      className="flex flex-col gap-6 px-5"
+      style={{ paddingTop: "max(1.75rem, calc(env(safe-area-inset-top, 0px) + 1rem))" }}
+    >
       {/* ——— Шапка ——— */}
-      <div className="flex items-start justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -67,12 +68,12 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING, delay: 0.05 }}
-            className="mt-1.5 max-w-[260px] text-[32px] leading-[1.08] font-light text-bone"
+            className="mt-1.5 truncate text-[30px] leading-[1.1] font-light text-bone sm:text-[32px]"
           >
             {profile?.name?.split(" ")[0] ?? "Атлет"}
           </motion.h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Press onClick={() => go("notifications")} title="Уведомления" className="relative">
             <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04]">
               <Bell size={17} strokeWidth={1.6} className="text-steel" />
@@ -95,24 +96,6 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
         </div>
       </div>
 
-      {lastNote && (
-        <motion.button
-          onClick={() => go("notifications")}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...SPRING, delay: 0.12 }}
-          whileTap={{ scale: 0.985 }}
-          className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-left"
-        >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-bone" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] text-bone">{lastNote.title}</span>
-            <span className="block truncate text-[12px] text-silver">{lastNote.body}</span>
-          </span>
-          <ChevronRight size={15} className="shrink-0 text-ash" />
-        </motion.button>
-      )}
-
       {/* ——— Ближайшая тренировка: главный объект экрана ——— */}
       {nextDay && (
         <motion.div
@@ -120,17 +103,17 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...SPRING, delay: 0.1 }}
         >
-          <Card className="h-[300px]" onClick={() => startSession(nextDay)}>
+          <Card className="min-h-[256px]" onClick={() => startSession(nextDay)}>
             <img
               src="images/session.jpg"
               alt=""
               className="absolute inset-0 h-full w-full object-cover opacity-[0.55]"
               style={{ objectPosition: "50% 62%" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />
-            <div className="absolute inset-0 flex flex-col justify-between p-5">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-bone backdrop-blur-md">
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
+            <div className="relative z-10 flex min-h-[256px] flex-col justify-between gap-6 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-bone backdrop-blur-md">
                   {nextDay.day === t ? "Тренировка дня" : `Следующая · ${DAYS_RU[nextDay.day]}`}
                 </span>
                 <Ouroboros size={18} color="#F4F4F2" />
@@ -144,16 +127,16 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
                 >
                   Full Body
                 </motion.h2>
-                <p className="mt-2 line-clamp-2 text-[13px] text-steel">{nextDay.focus}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-silver">
+                <p className="mt-2 text-[13px] leading-snug text-steel">{nextDay.focus}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-silver">
                   <span>{nextDay.exercises.length} упражнений</span>
                   <span className="h-3 w-px bg-white/15" />
                   <span>~{nextDay.minutes} мин</span>
                   <span className="h-3 w-px bg-white/15" />
                   <span>6–10 повторений</span>
                 </div>
-                <div className="mt-4 flex items-center gap-2">
-                  <span className="flex items-center gap-2 rounded-full bg-bone px-4 py-2.5 text-[13px] font-medium text-ink">
+                <div className="mt-4 flex items-center">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-bone px-4 py-2.5 text-[13px] font-medium text-ink">
                     Начать тренировку
                     <ArrowRight size={15} strokeWidth={2} />
                   </span>
@@ -172,7 +155,7 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
       >
         <SectionLabel right={`${week.length} тренировок`}>Круг недели</SectionLabel>
         <Card className="p-5">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 sm:gap-5">
             <WeekRing
               days={profile?.days ?? [0, 2, 4]}
               today={t}
@@ -183,7 +166,7 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-[0.2em] text-ash">Объём недели</p>
               <p className="mt-1 flex items-baseline gap-1.5">
-                <Num value={weekVolume} className="text-[34px] leading-none font-light text-bone" />
+                <Num value={weekVolume} className="text-[30px] leading-none font-light text-bone sm:text-[34px]" />
                 <span className="text-[13px] text-silver">кг</span>
               </p>
               <div className="mt-3 h-px w-full bg-white/8" />
@@ -195,12 +178,38 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
                 className="mt-3 text-[12.5px] leading-snug text-silver"
               >
                 {selectedDay === null
-                  ? "Светлые сегменты — дни Full Body. Нажмите сегмент, чтобы увидеть фокус дня."
+                  ? "Светлые сегменты — дни Full Body. Нажмите день, чтобы увидеть фокус."
                   : plan
                     ? (plan.days.find((d) => d.day === selectedDay)?.focus ?? "В этот день тренировки нет")
                     : "В этот день тренировки нет"}
               </motion.p>
             </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-7 gap-1 border-t border-white/[0.06] pt-3">
+            {DAYS_RU.map((d, i) => {
+              const active = (profile?.days ?? [0, 2, 4]).includes(i);
+              const isSel = selectedDay === i;
+              const isToday = i === t;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setSelectedDay((s) => (s === i ? null : i))}
+                  className={`rounded-lg py-1.5 text-center text-[11px] transition-colors ${
+                    isSel
+                      ? "bg-bone font-medium text-ink"
+                      : isToday
+                        ? "border border-white/25 text-bone"
+                        : active
+                          ? "bg-white/[0.06] text-steel"
+                          : "text-ash"
+                  }`}
+                >
+                  {d}
+                </button>
+              );
+            })}
           </div>
         </Card>
       </motion.section>
@@ -340,13 +349,6 @@ function WeekRing({
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[10px] uppercase tracking-[0.18em] text-ash">сегодня</span>
         <span className="mt-0.5 text-[15px] text-bone">{DAYS_RU[today]}</span>
-      </div>
-      <div className="pointer-events-none absolute -bottom-5 inset-x-0 flex justify-between text-[9.5px] text-ash">
-        {DAYS_RU.map((d, i) => (
-          <span key={d} className={days.includes(i) ? "text-steel" : ""}>
-            {d}
-          </span>
-        ))}
       </div>
     </div>
   );
@@ -529,11 +531,6 @@ function MuscleMap({ muscles }: { muscles: string[] }) {
                     }`}
                   />
                 </span>
-                {isSel && (
-                  <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-bone px-2 py-0.5 text-[10px] font-medium text-ink shadow-lg">
-                    {g}
-                  </span>
-                )}
               </motion.button>
             );
           }),

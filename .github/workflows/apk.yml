@@ -1,0 +1,61 @@
+# Сборка универсального APK FitApp.
+#
+# APK автономный: интерфейс лежит внутри приложения, данные — на устройстве.
+# Сервер и адрес сайта для сборки не нужны.
+#
+# Один APK на все устройства (armeabi-v7a + arm64-v8a): нативного кода в приложении нет.
+#
+# Запуск:
+#   1. Вручную: Actions → «Build universal APK» → Run workflow.
+#   2. Автоматически: push тега вида apk-v1.0.1.
+# Результат: Actions → нужный запуск → Artifacts → FitApp-universal-APK (.apk).
+#
+# Важно про подпись: здесь используется debug-ключ, который создаётся заново на каждой
+# сборочной машине. APK с другим ключом нельзя поставить поверх уже установленного —
+# Android потребует удалить приложение, а вместе с ним удалятся данные пользователя.
+# Для обновлений без потери данных нужен постоянный ключ (см. android/README.md).
+
+name: Build universal APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "apk-*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build web bundle and APK
+        run: bash scripts/build-apk.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitApp-universal-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

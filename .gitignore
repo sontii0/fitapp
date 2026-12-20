@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+next-env.d.ts
+# Android: сборочные каталоги и сгенерированный веб-бандл
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+android/local.properties
+# Копия APK для скачивания с сайта (исходный файл лежит в release/)
+public/download/

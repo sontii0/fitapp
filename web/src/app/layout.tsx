@@ -1,51 +1,48 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/jost/300.css";
-import "@fontsource/jost/400.css";
-import "@fontsource/jost/500.css";
-import "@fontsource/jost/600.css";
-import "@fontsource/jost/700.css";
+import { Jost } from "next/font/google";
 import "./globals.css";
-import { Providers } from "@/components/providers";
-import { Splash } from "@/components/Splash";
-import { getProfile } from "@/lib/repo";
 
-export const dynamic = "force-dynamic";
+const jost = Jost({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-jost",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "FitApp — Strength, carved in monochrome",
+  title: "FitApp — сила в повторении",
   description:
-    "Премиальный монохромный фитнес-продукт: программа Full Body, дневник тренировок и подходов, питание, прогресс, достижения, AI-тренер и уведомления.",
+    "Премиальный фитнес-компаньон: Full Body-программа, питание, прогресс, AI-тренер и уведомления.",
+  manifest: "/manifest.webmanifest",
   applicationName: "FitApp",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "FitApp" },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "FitApp",
+  },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050506",
+  themeColor: "#070707",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  viewportFit: "cover",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  let reduceMotion = false;
-  try {
-    const profile = await getProfile();
-    reduceMotion = profile.reduceMotion;
-  } catch {
-    // Database may be unavailable during static tooling; the health route reports it.
-  }
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" className="dark">
-      <body>
-        <Providers reduceMotion={reduceMotion}>
-          <Splash />
-          <div className="stage-root">{children}</div>
-          <div className="grain-layer" aria-hidden />
-        </Providers>
-      </body>
+    <html lang="ru" className={jost.variable}>
+      <body className="bg-ink text-bone antialiased">{children}</body>
     </html>
   );
 }

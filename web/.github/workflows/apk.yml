@@ -1,0 +1,73 @@
+# Сборка универсального APK FitApp.
+#
+# Один APK на все устройства (armeabi-v7a + arm64-v8a): в приложении нет нативного
+# кода, только WebView, поэтому отдельные сборки под архитектуры не нужны.
+#
+# Запуск:
+#   1. Вручную: Actions → «Build universal APK» → Run workflow (можно передать URL).
+#   2. Автоматически: push тега вида apk-v1.0.0.
+#
+# Адрес приложения (обязательно — публичный HTTPS вашего задеплоенного бэкенда):
+#   Settings → Secrets and variables → Actions → Variables → New variable
+#   Name: APP_URL, Value: https://ваш-домен
+# Либо передайте URL вручную при запуске workflow.
+#
+# Результат: Actions → нужный запуск → Artifacts → FitApp-universal-APK (.apk).
+# Debug-подпись ставится автоматически — такой APK устанавливается на устройство
+# напрямую (разрешить «установку из неизвестных источников»). Для Google Play
+# понадобится release-подпись вашим ключом (см. android/README.md).
+
+name: Build universal APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Публичный HTTPS-адрес приложения (перекрывает APP_URL)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "apk-*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve app URL
+        id: url
+        run: |
+          URL="${{ inputs.app_url }}"
+          if [ -z "$URL" ]; then URL="${{ vars.APP_URL }}"; fi
+          if [ -z "$URL" ]; then
+            echo "::error::Задайте APP_URL: variables репозитория или ввод workflow."
+            exit 1
+          fi
+          echo "value=$URL" >> "$GITHUB_OUTPUT"
+          echo "Building against: $URL"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build universal APK
+        env:
+          FITAPP_URL: ${{ steps.url.outputs.value }}
+        run: gradle -p android assembleDebug --console=plain
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitApp-universal-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

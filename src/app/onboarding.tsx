@@ -5,12 +5,13 @@ import { BackHandler, ScrollView, StyleSheet, TextInput, View } from 'react-nati
 import Animated, { FadeInLeft, FadeInRight, interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '../backdrop';
+import { buildPlan } from '../data/exercises';
 import { DAYS, GROUPS, Profile, STATUS, useProfile } from '../profile';
 import { AVATARS, Avatar, GymCard } from '../profile/ui';
 import { c, font } from '../theme';
-import { Press, T } from '../ui';
+import { Glass, Press, T } from '../ui';
 
-const TOTAL = 8;
+const TOTAL = 9;
 const nick = /^[A-Za-z0-9_]{3,20}$/;
 
 function Choice({ label, sub, on, onPress, chip }: { label: string; sub?: string; on: boolean; onPress: () => void; chip?: boolean }) {
@@ -32,14 +33,30 @@ function Choice({ label, sub, on, onPress, chip }: { label: string; sub?: string
 const Wrap = ({ children }: { children: ReactNode }) => <View style={s.wrap}>{children}</View>;
 const toggle = (list: string[], v: string, max = 99) => (list.includes(v) ? list.filter((x) => x !== v) : list.length < max ? [...list, v] : list);
 
+function ProgramPreview({ profile }: { profile: Profile }) {
+  const { days, notes } = buildPlan(profile);
+  return <View style={{ gap: 11 }}>
+    <View style={{ gap: 4 }}><T style={{ fontSize: 21 }}>Full Body · 3 дня</T><T style={{ color: c.muted, fontSize: 13 }}>Проверь программу перед подтверждением. Она не станет активной, пока ты не согласишься.</T></View>
+    {days.map((day) => <Glass key={day.day} style={{ padding: 15, gap: 9, borderRadius: 19 }}>
+      <View style={s.between}><View style={{ flex: 1 }}><T style={{ color: c.muted, fontSize: 11, letterSpacing: 1 }}>{DAYS[day.day].toUpperCase()}</T><T medium style={{ fontSize: 18 }}>{day.focus}</T></View><T style={{ color: c.muted, fontSize: 12 }}>~{day.minutes} мин</T></View>
+      {day.exercises.map((exercise, index) => <View key={`${exercise.name}-${index}`} style={s.previewExercise}>
+        <View style={{ flex: 1 }}><T style={{ fontSize: 14 }}>{exercise.name}</T><T style={{ color: c.muted, fontSize: 11 }}>{exercise.part}</T></View><T medium style={{ fontSize: 13 }}>{exercise.sets} × {exercise.reps}</T>
+      </View>)}
+    </Glass>)}
+    {notes.map((note) => <T key={note} style={{ color: '#FFC184', fontSize: 12 }}>{note}</T>)}
+    <T style={{ color: c.muted, fontSize: 12 }}>Новая анкета или цель не заменит текущую программу автоматически: сначала нужно явно подтвердить этот план.</T>
+  </View>;
+}
+
 export default function Onboarding() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { profile, save } = useProfile();
+  const { profile, activeProgram, saveProfile, confirmProgram } = useProfile();
   const editing = useRef(!!profile).current;
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [err, setErr] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [d, setD] = useState<Partial<Profile>>(profile ?? { avatar: 0, name: '', nickname: '', days: [0, 2, 4], muscles: [] });
   const set = (p: Partial<Profile>) => setD((x) => ({ ...x, ...p }));
   const days = d.days ?? [];
@@ -47,7 +64,7 @@ export default function Onboarding() {
   const inR = (v: number | undefined, a: number, b: number) => (v ?? 0) >= a && (v ?? 0) <= b;
   const bodyOk = inR(d.age, 14, 80) && inR(d.heightCm, 120, 230) && inR(d.weightKg, 35, 200);
   const ok = [
-    !!d.name?.trim() && nick.test(d.nickname ?? ''), true, bodyOk, !!d.goal, !!d.experience, days.length === 3, true, true,
+    !!d.name?.trim() && nick.test(d.nickname ?? ''), true, bodyOk, !!d.goal, !!d.experience, days.length === 3, true, true, true,
   ][step];
 
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); };
@@ -56,11 +73,26 @@ export default function Onboarding() {
     const h = BackHandler.addEventListener('hardwareBackPress', () => { if (step > 0 || editing) { back(); return true; } return false; });
     return () => h.remove();
   });
+  const completedProfile = () => ({ ...(d as Profile), name: d.name!.trim() });
   const next = async () => {
-    if (!ok) return;
+    if (!ok || submitting) return;
     if (step < TOTAL - 1) return go(step + 1);
-    try { await save({ ...(d as Profile), name: d.name!.trim() }); if (editing) router.back(); else router.replace('/'); }
-    catch { setErr('Не удалось сохранить. Попробуйте ещё раз.'); }
+    setSubmitting(true);
+    setErr('');
+    try {
+      const nextProfile = completedProfile();
+      await confirmProgram(nextProfile, buildPlan(nextProfile));
+      if (editing) router.back(); else router.replace('/');
+    } catch { setErr('Не удалось сохранить подтверждённую программу. Ничего не заменено — попробуй ещё раз.'); }
+    finally { setSubmitting(false); }
+  };
+  const keepProgram = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setErr('');
+    try { await saveProfile(completedProfile()); router.back(); }
+    catch { setErr('Не удалось сохранить параметры. Текущая программа не менялась.'); }
+    finally { setSubmitting(false); }
   };
   const bar = useAnimatedStyle(() => ({ width: withTiming(`${((step + 1) / TOTAL) * 100}%`, { duration: 400 }) }));
   const btn = useAnimatedStyle(() => ({ opacity: withTiming(ok ? 1 : 0.35, { duration: 200 }), transform: [{ scale: withSpring(ok ? 1 : 0.98) }] }));
@@ -72,6 +104,7 @@ export default function Onboarding() {
     ['Три тренировочных дня', `Выбрано ${days.length} из 3`],
     ['Приоритеты', `До трёх частей мышц, можно пропустить · выбрано ${d.muscles?.length ?? 0}`],
     ['Твой Gym Profile', 'Он станет основой программы Full Body и подсказок AI-тренера'],
+    ['Проверь программу', activeProgram && editing ? 'Подтверди обновлённый план или сохрани анкету, не меняя текущую программу' : 'Посмотри три тренировочных дня и подтверди план перед началом'],
   ];
 
   const body = [
@@ -107,6 +140,7 @@ export default function Onboarding() {
       <View key={g} style={{ gap: 10 }}><T style={{ color: c.muted, fontSize: 13 }}>{g.toUpperCase()}</T>
         <Wrap>{parts.map((m) => <Choice chip key={m} label={m} on={!!d.muscles?.includes(m)} onPress={() => set({ muscles: toggle(d.muscles ?? [], m, 3) })} />)}</Wrap></View>))}</View>,
     step === 7 ? <GymCard key="c" p={d as Profile} /> : null,
+    <ProgramPreview key="preview" profile={d as Profile} />,
   ][step];
 
   return (
@@ -126,8 +160,11 @@ export default function Onboarding() {
             {!!err && <T style={{ color: '#FF8FA3' }}>{err}</T>}
           </ScrollView>
         </Animated.View>
-        <Press label={step === TOTAL - 1 ? 'Начать' : 'Далее'} onPress={next}>
-          <Animated.View style={[s.next, btn]}><T medium style={{ color: '#101010', fontSize: 18 }}>{step === TOTAL - 1 ? (editing ? 'Сохранить' : 'Начать') : 'Далее'}</T></Animated.View>
+        {step === TOTAL - 1 && editing && activeProgram && <Press label="Сохранить параметры, не меняя программу" onPress={keepProgram} style={s.keep}>
+          <T medium style={{ fontSize: 15 }}>{submitting ? 'Сохраняем…' : 'Сохранить параметры, оставить программу'}</T>
+        </Press>}
+        <Press label={step === TOTAL - 1 ? (editing ? 'Подтвердить и применить программу' : 'Подтвердить программу') : 'Далее'} onPress={next}>
+          <Animated.View style={[s.next, btn]}><T medium style={{ color: '#101010', fontSize: 18 }}>{step === TOTAL - 1 ? submitting ? 'Сохраняем…' : editing ? 'Подтвердить и применить' : 'Подтвердить программу' : 'Далее'}</T></Animated.View>
         </Press>
       </View>
     </Backdrop>
@@ -135,6 +172,8 @@ export default function Onboarding() {
 }
 
 const s = StyleSheet.create({
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  previewExercise: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderColor: c.line, paddingTop: 8 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.1)' },
   fill: { height: 4, borderRadius: 2, backgroundColor: c.lime },
@@ -145,5 +184,6 @@ const s = StyleSheet.create({
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' },
   ava: { padding: 6, borderRadius: 44, borderWidth: 2, borderColor: 'transparent' },
   avaOn: { borderColor: c.lime },
+  keep: { borderWidth: 1, borderColor: c.line, borderRadius: 18, paddingVertical: 13, alignItems: 'center', marginBottom: 9 },
   next: { backgroundColor: c.lime, borderRadius: 20, paddingVertical: 17, alignItems: 'center', boxShadow: '0 0 22px rgba(212,245,106,0.35)' },
 });

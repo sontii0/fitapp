@@ -7,15 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { c } from './theme';
 import { Glass, Press, T } from './ui';
 
-const items = [['home', 'Главная', '/'], ['barbell-outline', 'Тренировки', '/workouts'], ['restaurant-outline', 'Питание', null], ['stats-chart-outline', 'Прогресс', null], ['hardware-chip-outline', 'AI-тренер', null]] as const;
+const items = [['home', 'Главная', '/'], ['barbell-outline', 'Тренировки', '/workouts'], ['restaurant-outline', 'Питание', '/nutrition'], ['stats-chart-outline', 'Прогресс', '/progress'], ['hardware-chip-outline', 'AI-тренер', null]] as const;
 
-export function TabBar({ current }: { current: 'home' | 'workouts' }) {
+export function TabBar({ current }: { current: 'home' | 'workouts' | 'nutrition' | 'progress' }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [note, setNote] = useState('');
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 2000); return () => clearTimeout(t); }, [note]);
-  const active = current === 'home' ? 0 : 1;
+  const active = { home: 0, workouts: 1, nutrition: 2, progress: 3 }[current];
   return (
     <>
       {!!note && <Animated.View entering={FadeInDown} exiting={FadeOut} style={[s.toast, { bottom: insets.bottom + 108 }]}><T>{note}</T></Animated.View>}

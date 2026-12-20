@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { ComponentRef, createContext, ReactNode, RefObject, useContext } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, TextProps, View, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { c, font } from './theme';
 
 // Android размывает только то, что лежит внутри BlurTargetView (фон).
@@ -18,11 +18,12 @@ export function Glass({ children, style, blur = 28 }: { children: ReactNode; sty
 }
 
 export function Press({ children, onPress, label, style }: { children: ReactNode; onPress: () => void; label: string; style?: StyleProp<ViewStyle> }) {
+  const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      onPressIn={() => { scale.value = withSpring(0.96); }} onPressOut={() => { scale.value = withSpring(1); }}>
+      onPressIn={() => { if (!reduceMotion) scale.value = withSpring(0.96); }} onPressOut={() => { if (!reduceMotion) scale.value = withSpring(1); }}>
       <Animated.View style={[style, anim]}>{children}</Animated.View>
     </Pressable>
   );

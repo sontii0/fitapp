@@ -36,8 +36,8 @@ export const buildPlan = (p: Profile): Plan => buildFullBody(p, CATALOG);
 
 export const fmtRest = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-export function nextWorkout(p: Profile) {
-  const { days } = buildPlan(p), today = (new Date().getDay() + 6) % 7;
+export function nextWorkout(p: Profile, currentPlan: Plan = buildPlan(p)) {
+  const { days } = currentPlan, today = (new Date().getDay() + 6) % 7;
   const d = days.find((x) => x.day >= today) ?? days[0];
   return {
     label: d.day === today ? 'Тренировка дня' : `Следующая · ${DAYS[d.day]}`, title: 'Full Body',

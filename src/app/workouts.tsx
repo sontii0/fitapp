@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ const Pill = ({ t, on, onPress }: { t: string; on: boolean; onPress: () => void 
 );
 
 export default function Workouts() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { profile, loading } = useProfile();
   const [tab, setTab] = useState<'plan' | 'catalog'>('plan');
@@ -59,6 +60,11 @@ export default function Workouts() {
                         <T medium style={{ fontSize: 17 }}>{e.sets} × {e.reps}</T>
                       </Animated.View>
                     ))}
+                    {open === i && (
+                      <Press label="Начать тренировку" style={s.startBtn} onPress={() => router.push({ pathname: '/workout-session', params: { dayIdx: String(i) } })}>
+                        <T medium style={{ color: '#000', fontSize: 14 }}>Начать тренировку</T>
+                      </Press>
+                    )}
                   </Glass>
                 </Press>
               </Animated.View>
@@ -95,4 +101,5 @@ const s = StyleSheet.create({
   ex: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, marginTop: 12, borderTopWidth: 1, borderColor: c.line },
   item: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 20 },
   input: { fontFamily: font.regular, fontSize: 17, color: c.text, borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, backgroundColor: 'rgba(255,255,255,0.05)' },
+  startBtn: { marginTop: 14, backgroundColor: c.text, borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
 });

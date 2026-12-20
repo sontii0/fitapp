@@ -5,7 +5,7 @@ import { c } from '../theme';
 import { Glass, T } from '../ui';
 import { DAYS, GOALS, Profile, STATUS } from './index';
 
-export const AVATARS = [['dumbbell', '#D4F56A'], ['lightning-bolt', '#F5D76E'], ['fire', '#FFB27A'], ['image-filter-hdr', '#8FD3FF'],
+export const AVATARS = [['dumbbell', '#E8E8E4'], ['lightning-bolt', '#C8C8C4'], ['fire', '#A8A8A4'], ['image-filter-hdr', '#888884'],
   ['shield-half-full', '#C9A7FF'], ['run-fast', '#7AE0B5'], ['arm-flex', '#FF8FA3'], ['weight-lifter', '#E8E8E6']] as const;
 
 export function Avatar({ i, size = 64 }: { i: number; size?: number }) {

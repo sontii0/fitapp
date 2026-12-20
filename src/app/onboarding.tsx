@@ -18,7 +18,7 @@ function Choice({ label, sub, on, onPress, chip }: { label: string; sub?: string
   useEffect(() => { k.value = withTiming(on ? 1 : 0, { duration: 220 }); }, [on, k]);
   const a = useAnimatedStyle(() => ({
     borderColor: interpolateColor(k.value, [0, 1], [c.line, c.lime]),
-    backgroundColor: interpolateColor(k.value, [0, 1], ['rgba(255,255,255,0.04)', 'rgba(212,245,106,0.14)']),
+    backgroundColor: interpolateColor(k.value, [0, 1], ['rgba(255,255,255,0.04)', 'rgba(232,232,228,0.14)']),
   }));
   return (
     <Press label={label} onPress={onPress}>
@@ -145,5 +145,5 @@ const s = StyleSheet.create({
   avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' },
   ava: { padding: 6, borderRadius: 44, borderWidth: 2, borderColor: 'transparent' },
   avaOn: { borderColor: c.lime },
-  next: { backgroundColor: c.lime, borderRadius: 20, paddingVertical: 17, alignItems: 'center', boxShadow: '0 0 22px rgba(212,245,106,0.35)' },
+  next: { backgroundColor: c.silver, borderRadius: 20, paddingVertical: 17, alignItems: 'center', boxShadow: '0 0 22px rgba(232,232,228,0.22)' },
 });

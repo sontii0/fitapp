@@ -221,7 +221,7 @@ export default function ProfileView({ profile }: { profile: ProfileDTO }) {
         </Section>
       </Reveal>
 
-      <div className="sticky bottom-[96px] z-30 mt-6">
+      <div className="sticky z-30 mt-6" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 84px)" }}>
         <button type="button" onClick={save} disabled={saving} className="btn-bone">
           {saving ? (
             <>

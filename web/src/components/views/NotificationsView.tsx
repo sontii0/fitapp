@@ -91,23 +91,24 @@ export default function NotificationsView({ initial, settings: initialSettings }
 
   return (
     <div className="screen">
-      <header className="mb-4 flex items-end justify-between gap-3">
-        <div>
-          <motion.h1 className="display-lg" initial={{ opacity: 0, y: 22, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
-            Уведомления
-          </motion.h1>
-          <motion.p className="num mt-2 text-[15px] text-mist" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            {unread > 0 ? `${unread} непрочитанных` : "Вы всё прочитали"} · {notifs.length} всего
-          </motion.p>
+      <header className="mb-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="label-caps">Центр событий</span>
+          <div className="flex shrink-0 gap-2">
+            <IconButton label="Отметить все прочитанными" onClick={markAll}>
+              <CheckCheck size={19} />
+            </IconButton>
+            <IconButton label="Настройки уведомлений" onClick={() => setSettingsOpen(true)}>
+              <Settings2 size={19} />
+            </IconButton>
+          </div>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <IconButton label="Отметить все прочитанными" onClick={markAll}>
-            <CheckCheck size={19} />
-          </IconButton>
-          <IconButton label="Настройки уведомлений" onClick={() => setSettingsOpen(true)}>
-            <Settings2 size={19} />
-          </IconButton>
-        </div>
+        <motion.h1 className="display-lg" initial={{ opacity: 0, y: 22, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+          Уведомления
+        </motion.h1>
+        <motion.p className="num mt-2 text-[15px] text-mist" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          {unread > 0 ? `${unread} непрочитанных` : "Вы всё прочитали"} · {notifs.length} всего
+        </motion.p>
       </header>
 
       {/* Categories */}

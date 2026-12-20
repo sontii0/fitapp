@@ -312,6 +312,20 @@ export default function ProgressView({
         {/* ───────── НАГРАДЫ ───────── */}
         {tab === "awards" && (
           <motion.div key="aw" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.figure
+              initial={{ opacity: 0, y: 22, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="relative mb-3 overflow-hidden rounded-[26px] border border-white/10 shadow-card"
+            >
+              <img src="/art/sculpt-transformation.jpg" alt="Ваятель, создающий себя заново" className="h-[320px] w-full object-cover object-[50%_28%]" draggable={false} />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+              <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                <p className="label-caps mb-1.5 !text-[10px] text-silver/80">Философия FitApp</p>
+                <p className="text-[21px] font-semibold leading-[1.02] tracking-[-0.025em] text-bone">Ты — скульптор<br />собственного тела</p>
+                <p className="mt-1.5 max-w-[32ch] text-[12.5px] leading-relaxed text-mist">Каждый подход, каждая тарелка и каждый сон — удар резца по камню.</p>
+              </figcaption>
+            </motion.figure>
             <Stagger className="grid grid-cols-2 gap-3">
               {AWARD_CATALOG.map((a) => {
                 const has = unlocked.has(a.code);

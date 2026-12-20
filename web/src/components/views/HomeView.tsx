@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatedNumber, EASE, OuroborosMark, ProgressBar, Reveal, Ring } from "@/components/primitives";
+import { AnimatedNumber, EASE, ProgressBar, Reveal, Ring } from "@/components/primitives";
 import { NotifIcon } from "@/components/NotifIcon";
 import type { NutritionTarget } from "@/lib/domain/nutrition";
 import type { AchievementDTO, NotifDTO, ProfileDTO, SessionDTO } from "@/lib/types";
@@ -346,12 +346,6 @@ export default function HomeView({ data }: { data: HomeData }) {
           </section>
         </Reveal>
 
-        {/* Brand footer */}
-        <div className="flex flex-col items-center gap-2.5 pb-3 pt-5 text-center">
-          <OuroborosMark size={38} className="opacity-80" />
-          <p className="text-[10.5px] font-medium uppercase tracking-[0.32em] text-silver/80">Sisyphus Protocol</p>
-          <p className="max-w-[30ch] text-[10.5px] leading-relaxed text-faint/80">Каждый подход — шаг вверх. Данные сохраняются в PostgreSQL.</p>
-        </div>
       </div>
     </div>
   );

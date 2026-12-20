@@ -23,7 +23,7 @@ export function Providers({ children, reduceMotion }: { children: ReactNode; red
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"} transition={{ ease: [0.22, 1, 0.36, 1] }}>
       <Ctx.Provider value={{ toast }}>
         {children}
-        <div className="pointer-events-none fixed inset-x-0 bottom-[104px] z-[120] flex flex-col items-center gap-2 px-6">
+        <div className="pointer-events-none fixed inset-x-0 z-[120] flex flex-col items-center gap-2 px-6" style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 152px)" }}>
           <AnimatePresence>
             {toasts.map((t) => (
               <motion.div

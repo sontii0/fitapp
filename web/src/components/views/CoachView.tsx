@@ -97,7 +97,8 @@ export default function CoachView({ initial, greeting, contextLabel }: { initial
           e.preventDefault();
           send(input);
         }}
-        className="sticky bottom-[96px] z-30 mt-3 flex items-center gap-2 rounded-full border border-white/12 bg-[#101013]/90 p-2 pl-5 shadow-float backdrop-blur-xl"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 84px)" }}
+        className="sticky z-30 mt-3 flex items-center gap-2 rounded-full border border-white/12 bg-[#101013]/92 p-2 pl-5 shadow-float backdrop-blur-xl"
       >
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Спросить тренера…" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-bone outline-none placeholder:text-faint" />
         <motion.button whileTap={{ scale: 0.88 }} type="submit" disabled={!input.trim() || typing} aria-label="Отправить" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bone text-ink shadow-glow disabled:opacity-40">

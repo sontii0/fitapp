@@ -4,12 +4,12 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Bell, ChevronRight, Flame, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionLabel } from "@/components/head";
+import { MuscleMap } from "@/components/musclemap";
 import { Card, Num, Ouroboros, Press, Ring, T } from "@/components/ui";
 import { EASE_OUT, SNAP, SPRING } from "@/lib/motion";
 import { plural } from "@/lib/plural";
 import { useApp } from "@/lib/store";
 import type { Plan } from "@/lib/data/exercises";
-import { GROUPS } from "@/lib/profile/model";
 import type { ScreenProps } from "./types";
 
 const DAYS_RU = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
@@ -123,12 +123,11 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
         >
           <Card className="h-[300px]" onClick={() => startSession(nextDay)}>
             <img
-              src="images/session.jpg"
+              src="/images/session-card.jpg"
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-[0.55]"
-              style={{ objectPosition: "50% 62%" }}
+              className="absolute inset-0 h-full w-full object-cover opacity-[0.94]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/5" />
             <div className="absolute inset-0 flex flex-col justify-between p-5">
               <div className="flex items-center justify-between">
                 <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-bone backdrop-blur-md">
@@ -303,8 +302,9 @@ function WeekRing({
   const seg = total / 7;
   const gap = 6;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90 overflow-visible">
+    <div className="flex shrink-0 flex-col items-center">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg width={size} height={size} className="-rotate-90 overflow-visible">
         {Array.from({ length: 7 }, (_, i) => {
           const active = days.includes(i);
           const isToday = i === today;
@@ -341,12 +341,13 @@ function WeekRing({
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />
         )}
-      </svg>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[10px] uppercase tracking-[0.18em] text-ash">сегодня</span>
-        <span className="mt-0.5 text-[15px] text-bone">{DAYS_RU[today]}</span>
+        </svg>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-ash">сегодня</span>
+          <span className="mt-0.5 text-[15px] text-bone">{DAYS_RU[today]}</span>
+        </div>
       </div>
-      <div className="pointer-events-none absolute -bottom-5 inset-x-0 flex justify-between text-[9.5px] text-ash">
+      <div className="mt-2 flex justify-between text-[9.5px] text-ash" style={{ width: size }}>
         {DAYS_RU.map((d, i) => (
           <span key={d} className={days.includes(i) ? "text-steel" : ""}>
             {d}
@@ -434,122 +435,6 @@ function Sparkline({ values }: { values: number[] }) {
         />
       ))}
     </svg>
-  );
-}
-
-/* ——— Интерактивная карта мышц: перед/зад ——— */
-function MuscleMap({ muscles }: { muscles: string[] }) {
-  const [view, setView] = useState<"front" | "back">("front");
-  const groups = GROUPS;
-  const lit = (g: string) => (groups[g] ?? []).some((h) => muscles.includes(h));
-  const fill = (g: string) => (lit(g) ? "rgba(244,244,242,0.9)" : "rgba(255,255,255,0.065)");
-  const stroke = (g: string) => (lit(g) ? "rgba(244,244,242,1)" : "rgba(255,255,255,0.16)");
-
-  // Анатомическая фигура (viewBox 160×320): пропорции ~7,5 голов, естественный силуэт.
-  const TORSO =
-    "M80,54 C64,54 50,60 45,72 C42,84 48,100 53,116 C55,128 50,140 50,152 C50,164 56,172 64,176 L96,176 C104,172 110,164 110,152 C110,140 105,128 107,116 C112,100 118,84 115,72 C110,60 96,54 80,54 Z";
-  const CHEST =
-    "M80,66 C70,63 58,65 54,72 C51,82 58,93 70,95 C76,96 79,93 80,89 C81,93 84,96 90,95 C102,93 109,82 106,72 C102,65 90,63 80,66 Z";
-  const BACK =
-    "M80,58 C67,58 55,64 50,74 C46,86 51,104 57,118 C62,130 68,142 80,144 C92,142 98,130 103,118 C109,104 114,86 110,74 C105,64 93,58 80,58 Z";
-  const GLUTE =
-    "M80,148 C70,148 60,152 56,161 C53,170 57,181 67,183 C75,185 79,178 80,170 C81,178 85,185 93,183 C103,181 107,170 104,161 C100,152 90,148 80,148 Z";
-  const ARM_L =
-    "M50,72 C40,77 36,91 35,105 C34,119 31,133 29,147 C28,157 30,167 36,169 C42,171 46,165 46,155 C46,141 49,127 51,113 C53,99 56,82 50,72 Z";
-  const ARM_R =
-    "M110,72 C120,77 124,91 125,105 C126,119 129,133 131,147 C132,157 130,167 124,169 C118,171 114,165 114,155 C114,141 111,127 109,113 C107,99 104,82 110,72 Z";
-  const LEG_L =
-    "M66,172 C59,176 54,187 53,201 C52,217 54,233 53,249 C52,265 51,281 52,297 C53,305 61,306 64,300 C67,293 65,279 65,265 C65,249 68,233 70,217 C72,201 74,187 77,175 C73,171 70,170 66,172 Z";
-  const LEG_R =
-    "M94,172 C101,176 106,187 107,201 C108,217 106,233 107,249 C108,265 109,281 108,297 C107,305 99,306 96,300 C93,293 95,279 95,265 C95,249 92,233 90,217 C88,201 86,187 83,175 C87,171 90,170 94,172 Z";
-
-  return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-1.5">
-          {(["front", "back"] as const).map((v) => (
-            <Press key={v} onClick={() => setView(v)}>
-              <span
-                className={`rounded-full border px-3 py-1.5 text-[11.5px] transition-colors ${
-                  view === v ? "border-bone bg-bone text-ink" : "border-white/10 text-silver"
-                }`}
-              >
-                {v === "front" ? "Перед" : "Зад"}
-              </span>
-            </Press>
-          ))}
-        </div>
-        <span className="text-[11px] text-ash">{muscles.length ? muscles.join(" · ") : "приоритеты не заданы"}</span>
-      </div>
-
-      <div className="relative mt-4">
-        <div className="pointer-events-none absolute inset-x-0 top-6 mx-auto h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(244,244,242,0.07),transparent_70%)]" />
-        <motion.svg viewBox="0 0 160 320" className="relative mx-auto h-[276px]" initial={false}>
-          {/* нейтральная основа */}
-          <ellipse cx="80" cy="26" rx="15.5" ry="19" fill="rgba(255,255,255,0.055)" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-          <rect x="71" y="43" width="18" height="14" rx="5" fill="rgba(255,255,255,0.055)" stroke="rgba(255,255,255,0.13)" strokeWidth="1" />
-          <path d={TORSO} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.18)" strokeWidth="1.1" strokeLinejoin="round" />
-
-          {/* Руки */}
-          <motion.path d={ARM_L} animate={{ fill: fill("Руки"), stroke: stroke("Руки") }} transition={SNAP} strokeWidth="1.1" strokeLinejoin="round" />
-          <motion.path d={ARM_R} animate={{ fill: fill("Руки"), stroke: stroke("Руки") }} transition={SNAP} strokeWidth="1.1" strokeLinejoin="round" />
-          {/* Ноги */}
-          <motion.path d={LEG_L} animate={{ fill: fill("Ноги"), stroke: stroke("Ноги") }} transition={SNAP} strokeWidth="1.1" strokeLinejoin="round" />
-          <motion.path d={LEG_R} animate={{ fill: fill("Ноги"), stroke: stroke("Ноги") }} transition={SNAP} strokeWidth="1.1" strokeLinejoin="round" />
-          {/* Плечи */}
-          <g transform="rotate(-14 48 74)">
-            <motion.ellipse cx="48" cy="74" rx="12" ry="14" animate={{ fill: fill("Плечи"), stroke: stroke("Плечи") }} transition={SNAP} strokeWidth="1.1" />
-          </g>
-          <g transform="rotate(14 112 74)">
-            <motion.ellipse cx="112" cy="74" rx="12" ry="14" animate={{ fill: fill("Плечи"), stroke: stroke("Плечи") }} transition={SNAP} strokeWidth="1.1" />
-          </g>
-
-          {view === "front" ? (
-            <motion.path
-              d={CHEST}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, fill: fill("Грудь"), stroke: stroke("Грудь") }}
-              transition={SNAP}
-              strokeWidth="1.1"
-              strokeLinejoin="round"
-            />
-          ) : (
-            <g>
-              <motion.path
-                d={BACK}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, fill: fill("Спина"), stroke: stroke("Спина") }}
-                transition={SNAP}
-                strokeWidth="1.1"
-                strokeLinejoin="round"
-              />
-              <motion.path
-                d={GLUTE}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, fill: fill("Ноги"), stroke: stroke("Ноги") }}
-                transition={SNAP}
-                strokeWidth="1.1"
-                strokeLinejoin="round"
-              />
-              <path d="M80,64 L80,140" stroke="rgba(7,7,7,0.55)" strokeWidth="1.6" strokeLinecap="round" />
-            </g>
-          )}
-        </motion.svg>
-      </div>
-
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {Object.keys(groups).map((g) => (
-          <span
-            key={g}
-            className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors duration-500 ${
-              lit(g) ? "border-bone/60 bg-white/10 text-bone" : "border-white/8 text-ash"
-            }`}
-          >
-            {g}
-          </span>
-        ))}
-      </div>
-    </Card>
   );
 }
 

@@ -133,7 +133,7 @@ export function NutritionScreen(_: ScreenProps) {
         {/* Добавление */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.1 }}>
           <Card className="h-[132px]" onClick={() => setSheet(true)}>
-            <img src="images/nutrition.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+            <img src="/images/nutrition.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
             <div className="relative flex h-full items-center gap-4 p-5">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-bone text-ink">

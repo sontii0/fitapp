@@ -128,7 +128,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
                                 <span className="w-5 shrink-0 text-[11px] text-ash tnum">{k + 1}</span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-[14.5px] text-bone">{e.name}</span>
-                                  <span className="block truncate text-[11.5px] text-ash">
+                                  <span className="block text-[11.5px] leading-snug text-ash">
                                     {e.part} · {e.eq} · отдых {Math.floor(e.rest / 60)}:{String(e.rest % 60).padStart(2, "0")}
                                   </span>
                                 </span>
@@ -205,7 +205,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14.5px] text-bone">{e.name}</span>
-                      <span className="block truncate text-[11.5px] text-ash">
+                      <span className="block text-[11.5px] leading-snug text-ash">
                         {e.part} · {e.eq}
                       </span>
                     </span>

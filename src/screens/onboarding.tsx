@@ -56,7 +56,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       className="grain fixed inset-0 z-[65] overflow-y-auto bg-ink"
     >
       <img
-        src="images/sculpture.jpg"
+        src="/images/sculpture.jpg"
         alt=""
         className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] w-full object-cover opacity-30"
         style={{ objectPosition: "50% 30%" }}

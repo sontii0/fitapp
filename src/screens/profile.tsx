@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Bell, ChevronRight, Minus, Plus } from "lucide-react";
+import { Bell, ChevronRight, Download, Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Head, SectionLabel } from "@/components/head";
 import { Card, Num, Ouroboros, Press } from "@/components/ui";
@@ -212,6 +212,19 @@ export function ProfileScreen({ go, onClose }: ScreenProps & { onClose: () => vo
               <span className="text-[12px] text-ash">категории и напоминания</span>
               <ChevronRight size={15} className="text-ash" />
             </button>
+            <div className="mx-5 h-px bg-white/8" />
+            <a
+              href="/api/download"
+              download="FitApp-1.3.0.apk"
+              className="flex w-full items-center gap-3 px-5 py-4 text-left"
+            >
+              <Download size={15} className="text-steel" />
+              <span className="flex-1">
+                <span className="block text-[14.5px] text-bone">Скачать Android-приложение</span>
+                <span className="block text-[11.5px] text-ash">APK · 4,8 МБ · Android 8.0+</span>
+              </span>
+              <ChevronRight size={15} className="text-ash" />
+            </a>
             <div className="mx-5 h-px bg-white/8" />
             <div className="flex items-center gap-3 px-5 py-4">
               <span className="text-[14.5px] text-bone">Данные</span>

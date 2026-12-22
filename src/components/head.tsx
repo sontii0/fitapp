@@ -54,9 +54,9 @@ export function Head({
 
 export function SectionLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between px-1">
+    <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
       <span className="text-[11px] uppercase tracking-[0.22em] text-ash">{children}</span>
-      {right && <span className="text-[11px] text-ash">{right}</span>}
+      {right && <span className="shrink-0 text-right text-[11px] text-ash">{right}</span>}
     </div>
   );
 }

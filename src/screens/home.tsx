@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Bell, ChevronRight, Flame, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionLabel } from "@/components/head";
-import { MuscleMap } from "@/components/musclemap";
+import { MuscleMap3D } from "@/components/muscle-map";
 import { Card, Num, Ouroboros, Press, Ring, T } from "@/components/ui";
 import { EASE_OUT, SNAP, SPRING } from "@/lib/motion";
 import { plural } from "@/lib/plural";
@@ -123,11 +123,22 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
         >
           <Card className="h-[300px]" onClick={() => startSession(nextDay)}>
             <img
-              src="/images/session-card.jpg"
+              src="/images/session.jpg"
+              srcSet="/images/session-mobile.jpg 900w, /images/session.jpg 1752w"
+              sizes="(max-width: 500px) 100vw, 500px"
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-[0.94]"
+              loading="eager"
+              data-testid="workout-hero-image"
+              onError={(event) => {
+                if (!event.currentTarget.dataset.fallback) {
+                  event.currentTarget.dataset.fallback = "1";
+                  event.currentTarget.src = "/images/splash-sculpture.jpg";
+                }
+              }}
+              className="absolute inset-0 h-full w-full object-cover opacity-75"
+              style={{ objectPosition: "50% 60%" }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/5" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-black/10" />
             <div className="absolute inset-0 flex flex-col justify-between p-5">
               <div className="flex items-center justify-between">
                 <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-bone backdrop-blur-md">
@@ -172,7 +183,7 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
       >
         <SectionLabel right={`${week.length} ${plural(week.length, "тренировка", "тренировки", "тренировок")}`}>Круг недели</SectionLabel>
         <Card className="p-5">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-5 min-[420px]:flex-row min-[420px]:items-center">
             <WeekRing
               days={profile?.days ?? [0, 2, 4]}
               today={t}
@@ -209,7 +220,7 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
       <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.24 }}>
         <SectionLabel right="сегодня">Питание</SectionLabel>
         <Card className="p-5">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-5 min-[420px]:flex-row min-[420px]:items-center">
             <Ring value={kcal / goal} size={118} stroke={7}>
               <Num value={kcal} className="text-[24px] leading-none font-light text-bone" />
               <span className="mt-1 text-[10.5px] text-ash">из {goal}</span>
@@ -256,7 +267,7 @@ export function HomeScreen({ go, startSession, openProfile, plan }: ScreenProps 
       {/* ——— Карта приоритетов ——— */}
       <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.36 }}>
         <SectionLabel>Приоритеты недели</SectionLabel>
-        <MuscleMap muscles={profile?.muscles ?? []} />
+        <MuscleMap3D muscles={profile?.muscles ?? []} />
       </motion.section>
 
       {/* ——— Быстрый переход к AI ——— */}
@@ -302,9 +313,8 @@ function WeekRing({
   const seg = total / 7;
   const gap = 6;
   return (
-    <div className="flex shrink-0 flex-col items-center">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90 overflow-visible">
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90 overflow-visible">
         {Array.from({ length: 7 }, (_, i) => {
           const active = days.includes(i);
           const isToday = i === today;
@@ -341,13 +351,12 @@ function WeekRing({
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />
         )}
-        </svg>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[10px] uppercase tracking-[0.18em] text-ash">сегодня</span>
-          <span className="mt-0.5 text-[15px] text-bone">{DAYS_RU[today]}</span>
-        </div>
+      </svg>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-[10px] uppercase tracking-[0.18em] text-ash">сегодня</span>
+        <span className="mt-0.5 text-[15px] text-bone">{DAYS_RU[today]}</span>
       </div>
-      <div className="mt-2 flex justify-between text-[9.5px] text-ash" style={{ width: size }}>
+      <div className="pointer-events-none absolute -bottom-5 inset-x-0 flex justify-between text-[9.5px] text-ash">
         {DAYS_RU.map((d, i) => (
           <span key={d} className={days.includes(i) ? "text-steel" : ""}>
             {d}

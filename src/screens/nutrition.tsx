@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Plus, Search, Trash2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Head, SectionLabel } from "@/components/head";
+import { Portal } from "@/components/portal";
 import { Card, Num, Pill, Press, Ring } from "@/components/ui";
 import { EASE_OUT, HEAVY, SNAP, SPRING } from "@/lib/motion";
 import { BACK, useBack } from "@/lib/back";
@@ -110,7 +111,7 @@ export function NutritionScreen(_: ScreenProps) {
       <div className="mt-5 flex flex-col gap-6 px-5">
         {/* Калории */}
         <Card className="p-5">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-5 min-[420px]:flex-row min-[420px]:items-center">
             <Ring value={kcal / goal} size={126} stroke={8} color={kcal > goal ? "#E8E6E1" : "#F4F4F2"}>
               <Num value={kcal} className="text-[26px] leading-none font-light text-bone" />
               <span className="mt-1 text-[10.5px] text-ash">ккал</span>
@@ -133,7 +134,7 @@ export function NutritionScreen(_: ScreenProps) {
         {/* Добавление */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.1 }}>
           <Card className="h-[132px]" onClick={() => setSheet(true)}>
-            <img src="/images/nutrition.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+            <img src="/images/nutrition.jpg" srcSet="/images/nutrition-mobile.jpg 1200w, /images/nutrition.jpg 2048w" sizes="(max-width: 500px) 100vw, 500px" alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
             <div className="relative flex h-full items-center gap-4 p-5">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-bone text-ink">
@@ -196,6 +197,7 @@ export function NutritionScreen(_: ScreenProps) {
       </div>
 
       {/* Лист добавления */}
+      <Portal>
       <AnimatePresence>
         {sheet && (
           <motion.div
@@ -259,6 +261,7 @@ export function NutritionScreen(_: ScreenProps) {
           </motion.div>
         )}
       </AnimatePresence>
+      </Portal>
     </div>
   );
 }

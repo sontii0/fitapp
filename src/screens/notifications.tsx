@@ -136,7 +136,7 @@ export function NotificationsScreen({ go }: ScreenProps) {
         )}
       </AnimatePresence>
 
-      <div className="no-bar mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
+      <div className="mt-4 flex flex-wrap gap-2 px-5 pb-1">
         <Press onClick={() => setFilter(null)} className="shrink-0">
           <span
             className={`inline-block whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] ${

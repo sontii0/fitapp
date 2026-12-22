@@ -26,6 +26,7 @@ const ORDER: TabId[] = ["home", "workouts", "nutrition", "progress", "coach", "n
 function Shell() {
   const { loading, profile } = useApp();
   const [splash, setSplash] = useState(true);
+  const [splashDone, setSplashDone] = useState(false);
   const [tab, setTab] = useState<TabId>("home");
   const [dir, setDir] = useState(1);
   const [sessionDay, setSessionDay] = useState<PlanDayLite | null>(null);
@@ -81,7 +82,7 @@ function Shell() {
   return (
     <div className="grain relative min-h-dvh overflow-hidden bg-ink">
       <main className="relative mx-auto w-full max-w-[500px]">
-        <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
           <motion.div
             key={tab}
             custom={dir}
@@ -90,7 +91,8 @@ function Shell() {
             animate="animate"
             exit="exit"
             transition={screenTransition}
-            className="no-bar absolute inset-x-0 top-0 h-[100dvh] overflow-y-auto overflow-x-hidden bg-ink bg-[radial-gradient(120%_90%_at_50%_-25%,rgba(255,255,255,0.08),transparent_65%)] pb-[130px]"
+            style={{ height: "calc(100dvh - 92px - env(safe-area-inset-bottom))" }}
+            className="no-bar screen-scroll relative overflow-y-auto overflow-x-hidden bg-ink bg-[radial-gradient(120%_90%_at_50%_-25%,rgba(255,255,255,0.08),transparent_65%)] pb-6"
           >
             {loading ? <LoadingScreen /> : screen()}
           </motion.div>

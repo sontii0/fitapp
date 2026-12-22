@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Dumbbell, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Head, SectionLabel } from "@/components/head";
+import { Portal } from "@/components/portal";
 import { Card, Num, Pill, Press, T } from "@/components/ui";
 import { CATALOG, type Plan } from "@/lib/data/exercises";
 import { CATALOG_GROUPS, DAYS } from "@/lib/profile/model";
@@ -128,7 +129,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
                                 <span className="w-5 shrink-0 text-[11px] text-ash tnum">{k + 1}</span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-[14.5px] text-bone">{e.name}</span>
-                                  <span className="block text-[11.5px] leading-snug text-ash">
+                                  <span className="block truncate text-[11.5px] text-ash">
                                     {e.part} · {e.eq} · отдых {Math.floor(e.rest / 60)}:{String(e.rest % 60).padStart(2, "0")}
                                   </span>
                                 </span>
@@ -205,7 +206,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14.5px] text-bone">{e.name}</span>
-                      <span className="block text-[11.5px] leading-snug text-ash">
+                      <span className="block truncate text-[11.5px] text-ash">
                         {e.part} · {e.eq}
                       </span>
                     </span>
@@ -223,6 +224,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
       </AnimatePresence>
 
       {/* ——— Подробности упражнения: карточка перетекает в экран ——— */}
+      <Portal>
       <AnimatePresence>
         {detailEx && (
           <motion.div
@@ -283,6 +285,7 @@ export function WorkoutsScreen({ startSession, plan }: ScreenProps & { plan: Pla
           </motion.div>
         )}
       </AnimatePresence>
+      </Portal>
     </div>
   );
 }

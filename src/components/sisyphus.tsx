@@ -29,16 +29,16 @@ export function Sisyphus({ className = "" }: { className?: string }) {
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`}>
       <div className="absolute left-1/2 top-0 h-full -translate-x-1/2" style={{ aspectRatio: `${W} / ${H}` }}>
-        <img src="art/sis_base.jpg" alt="" className="absolute inset-0 h-full w-full" />
+        <img src="/art/sis_base.jpg" alt="" className="absolute inset-0 h-full w-full" />
         <motion.img
-          src="art/sis_figure.png"
+          src="/art/sis_figure.png"
           alt=""
           style={box(FIG)}
           animate={{ x: [0, 3], rotate: [-0.35, 0.35], scaleY: [1, 1.007] }}
           transition={loop(0)}
         />
         <motion.img
-          src="art/sis_boulder.png"
+          src="/art/sis_boulder.png"
           alt=""
           style={box(ROCK)}
           animate={{ x: [0, 3.5], y: [0, -3], rotate: [-0.7, 0.7] }}

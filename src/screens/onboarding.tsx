@@ -57,6 +57,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     >
       <img
         src="/images/sculpture.jpg"
+        srcSet="/images/sculpture-mobile.jpg 900w, /images/sculpture.jpg 1752w"
+        sizes="100vw"
         alt=""
         className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] w-full object-cover opacity-30"
         style={{ objectPosition: "50% 30%" }}

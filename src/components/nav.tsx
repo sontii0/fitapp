@@ -19,12 +19,12 @@ export const TABS: { id: TabId; label: string; Icon: typeof Home }[] = [
 export function Nav({ current, go }: { current: TabId; go: (t: TabId) => void }) {
   const { unread } = useApp();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-2 pb-2.5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
       <motion.nav
         initial={{ y: 60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ ...SNAP, delay: 0.35 }}
-        className="pointer-events-auto w-full max-w-[500px] rounded-[26px] border border-white/[0.09] bg-[#0b0c0d]/88 px-1.5 pt-1.5 pb-1 shadow-[0_24px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+        className="pointer-events-auto w-full max-w-[500px] rounded-[26px] border border-white/[0.09] bg-[#0b0c0d] px-1.5 pt-1.5 pb-1 shadow-[0_24px_60px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
       >
         <div className="flex items-stretch">
           {TABS.map(({ id, label, Icon }) => {
@@ -53,7 +53,7 @@ export function Nav({ current, go }: { current: TabId; go: (t: TabId) => void })
                   <motion.span
                     animate={{ color: active ? "#F4F4F2" : "#5C5F63", y: active ? 0 : 1 }}
                     transition={SNAP}
-                    className="relative z-10 max-w-full truncate text-[9.5px] leading-none tracking-[0.01em]"
+                    className="relative z-10 max-w-full truncate whitespace-nowrap text-[8.5px] leading-none tracking-[-0.02em]"
                   >
                     {label}
                   </motion.span>

@@ -105,3 +105,8 @@ body {
     animation: none;
   }
 }
+
+/* При программной прокрутке content не должен оказаться под нижней навигацией. */
+.screen-scroll {
+  scroll-padding-bottom: 24px;
+}

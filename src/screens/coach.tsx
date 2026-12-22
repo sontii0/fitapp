@@ -54,7 +54,7 @@ export function CoachScreen(_: ScreenProps) {
   const kcal = meals.filter((m) => m.date === today).reduce((s, m) => s + m.kcal, 0);
 
   return (
-    <div className="-mb-[46px] flex min-h-[calc(100dvh-84px)] flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <Head
         title="AI-тренер"
         sub="Контекст собран из ваших данных"
@@ -65,7 +65,7 @@ export function CoachScreen(_: ScreenProps) {
         }
       />
 
-      <div className="no-bar mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
+      <div className="mt-4 flex flex-wrap gap-2 px-5 pb-1">
         {[
           { l: "Профиль", v: `${profile?.weightKg ?? 80} кг` },
           { l: "Тренировки", v: `${sessions.length} ${plural(sessions.length, "сессия", "сессии", "сессий")}` },
@@ -85,7 +85,7 @@ export function CoachScreen(_: ScreenProps) {
         ))}
       </div>
 
-      <div className="flex-1 px-5 pb-4 pt-5">
+      <div className="no-bar min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-5">
         <div className="space-y-3.5">
           <AnimatePresence initial={false}>
             {msgs.map((m, i) => (
@@ -141,8 +141,8 @@ export function CoachScreen(_: ScreenProps) {
         </div>
       </div>
 
-      <div className="sticky bottom-[84px] z-30 -mt-2 bg-ink px-5 pb-2 pt-3 shadow-[0_-24px_36px_20px_#070707]">
-        <div className="no-bar -mx-1 mb-2 flex gap-2 overflow-x-auto px-1">
+      <div className="shrink-0 border-t border-white/[0.06] bg-ink px-5 pb-2 pt-3">
+        <div className="-mx-1 mb-2 flex flex-wrap gap-2 px-1">
           {QUICK.map((q) => (
             <Press key={q} onClick={() => send(q)} className="shrink-0">
               <span className="rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-[11.5px] text-silver backdrop-blur-xl">

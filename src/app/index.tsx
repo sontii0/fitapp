@@ -1,162 +1,200 @@
-import { Ionicons } from '@expo/vector-icons';
-import { BlurTargetView } from 'expo-blur';
-import { ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeInDown, FadeOut, LinearTransition, useAnimatedScrollHandler,
-  useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Loader } from '../art/Ouroboros';
-import { Sisyphus } from '../art/Sisyphus';
 import { nextWorkout } from '../data/exercises';
 import { countUnreadNotifications, readNotifications } from '../data/notifications';
 import { localDateKey, readFoodLogs, totalsFor } from '../data/nutrition';
+import { MuscleCard } from '../home/MuscleCard';
+import { Icon, Logo } from '../icons';
+import { useProfile } from '../profile';
+import { DAYS } from '../profile/model';
 import { TabBar } from '../tabbar';
-import { GOALS, STATUS, useProfile } from '../profile';
-import { Avatar } from '../profile/ui';
-import { c, font } from '../theme';
-import { BlurTarget, Glass, Press, T } from '../ui';
+import { getWorkoutHistory, WorkoutSession } from '../training/sessions';
+import { Press, T } from '../ui';
 
-const enter = (i: number) => FadeInDown.delay(120 + i * 110).duration(700).easing(Easing.out(Easing.cubic));
+// Цель калорий, как по умолчанию в 1.3.0.
+const KCAL = 2400;
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const WEEKDAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+const monday = (d: Date) => (d.getDay() + 6) % 7;
 
 export default function Home() {
-  const { width: screen } = useWindowDimensions();
-  const w = Math.min(screen, 500);
+  const { width } = useWindowDimensions();
+  const w = Math.min(width, 560) - 36;
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+  const reduce = useReducedMotion();
   const { profile, activeProgram, loading } = useProfile();
-  const target = useRef<ComponentRef<typeof View>>(null);
-  const [open, setOpen] = useState(false);
-  const [anchor, setAnchor] = useState(0);
-  const [foodSummary, setFoodSummary] = useState({ kcal: 0, protein: 0, carbs: 0, fat: 0, entries: 0 });
-  const [foodStatus, setFoodStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [food, setFood] = useState({ kcal: 0, protein: 0, carbs: 0, fat: 0 });
+  const [history, setHistory] = useState<WorkoutSession[]>([]);
+  const [unread, setUnread] = useState(0);
 
-  const scroll = useSharedValue(0);
-  const loop = useSharedValue(0); // приглушённое движение фоновой иллюстрации
-
-  useEffect(() => {
-    if (reduceMotion) { loop.value = 0; return; }
-    loop.value = withRepeat(withTiming(1, { duration: 4200, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [loop, reduceMotion]);
   useFocusEffect(useCallback(() => {
     let alive = true;
-    setFoodStatus('loading');
-    readFoodLogs().then((items) => {
-      if (!alive) return;
-      const today = items.filter((item) => item.date === localDateKey(new Date()));
-      setFoodSummary({ ...totalsFor(today), entries: today.length });
-      setFoodStatus('ready');
-    }).catch(() => { if (alive) setFoodStatus('error'); });
+    readFoodLogs().then((all) => { if (alive) setFood(totalsFor(all.filter((i) => i.date === localDateKey(new Date())))); }).catch(() => {});
+    getWorkoutHistory().then((h) => { if (alive) setHistory(h); }).catch(() => {});
+    readNotifications().then((n) => { if (alive) setUnread(countUnreadNotifications(n)); }).catch(() => {});
     return () => { alive = false; };
   }, []));
-  useFocusEffect(useCallback(() => {
-    let alive = true;
-    readNotifications().then((items) => { if (alive) setUnreadNotifications(countUnreadNotifications(items)); }).catch(() => { if (alive) setUnreadNotifications(0); });
-    return () => { alive = false; };
-  }, []));
-  const onScroll = useAnimatedScrollHandler((e) => { scroll.value = e.contentOffset.y; });
+
   if (loading) return <Loader />;
   if (!profile) return <Redirect href="/onboarding" />;
-  const programProfile = activeProgram?.profile ?? profile;
-  const wk = nextWorkout(programProfile, activeProgram?.plan);
+
+  const program = activeProgram?.profile ?? profile;
+  const workout = nextWorkout(program, activeProgram?.plan);
+  const now = new Date();
+  const today = monday(now);
+  const day = program.days.find((d) => d >= today) ?? program.days[0];
+  const date = new Date(now); date.setDate(now.getDate() + ((day - today + 7) % 7));
+
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - today).getTime();
+  const thisWeek = history.filter((h) => Date.parse(h.finishedAt ?? h.startedAt) >= weekStart);
+  const recent = history.filter((h) => now.getTime() - Date.parse(h.finishedAt ?? h.startedAt) < 7 * 864e5);
+  const volume = Math.round(recent.flatMap((h) => h.exercises).flatMap((e) => e.sets).filter((x) => x.done).reduce((n, x) => n + (Number(x.weightKg) || 0) * (Number(x.reps) || 0), 0));
+  const minutes = Math.round(recent.reduce((n, h) => n + (h.finishedAt ? (Date.parse(h.finishedAt) - Date.parse(h.startedAt)) / 60000 : 0), 0));
+  const hour = now.getHours();
+  const hello = hour < 5 ? 'Доброй ночи' : hour < 12 ? 'Доброе утро' : hour < 18 ? 'Добрый день' : 'Добрый вечер';
+  const enter = (i: number) => (reduce ? undefined : FadeInDown.delay(i * 70).duration(450));
+  const circle = 2 * Math.PI * 57;
+  const arc = circle / 7 - 6;
+  const macros = [
+    ['Белки', food.protein, Math.round(profile.weightKg * 1.9), '#a9cffa'],
+    ['Углеводы', food.carbs, Math.round(KCAL / 8), '#cfd4db'],
+    ['Жиры', food.fat, Math.round(KCAL / 18), '#92a5bf'],
+  ] as const;
+  const start = () => router.push({ pathname: '/session', params: { day: String(day) } });
+
   return (
-    <BlurTarget.Provider value={target}>
-      <View style={s.screen}>
-        <BlurTargetView ref={target} style={StyleSheet.absoluteFill}>
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]} />
-        </BlurTargetView>
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center' }]}>
-          <View style={{ width: w, height: '100%' }}><Sisyphus w={w} top={(anchor || insets.top + w * 0.95) - 0.3 * ((w * 0.64 * 890) / 699)} scroll={scroll} /></View>
+    <View style={s.screen}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: w, alignSelf: 'center', paddingTop: insets.top, paddingBottom: insets.bottom + 96, gap: 16 }}>
+        <View style={s.mast}>
+          <View style={s.row}><Logo /><T style={s.wordmark}>FITAPP</T></View>
+          <View style={[s.row, { gap: 10 }]}>
+            <Press label="Уведомления" onPress={() => router.push('/notifications')} style={s.circle}>
+              <Icon name="bell" size={19} />{unread > 0 && <View style={s.dot} />}
+            </Press>
+            <Press label="Профиль" onPress={() => router.push('/profile')} style={[s.circle, s.avatar]}>
+              <T medium style={{ color: '#0e151e', fontSize: 14 }}>{profile.name.trim().charAt(0).toUpperCase() || 'А'}</T>
+            </Press>
+          </View>
         </View>
 
-        <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ width: w, alignSelf: 'center', paddingHorizontal: 18, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, gap: 16 }}>
-          <Animated.View entering={reduceMotion ? undefined : enter(0)} style={s.between}>
-            <Press label="Профиль" onPress={() => router.push('/profile')}><Glass style={s.square}><Avatar i={profile.avatar} size={40} /></Glass></Press>
-            <Press label={unreadNotifications ? `Уведомления, ${unreadNotifications} непрочитанных` : 'Уведомления'} onPress={() => router.push('/notifications')}>
-              <Glass style={s.square}><Ionicons name="notifications-outline" size={24} color={c.text} />{unreadNotifications > 0 && <View style={s.badge}><T style={s.badgeText}>{unreadNotifications > 9 ? '9+' : unreadNotifications}</T></View>}</Glass>
-            </Press>
-          </Animated.View>
+        <Animated.View entering={enter(0)}><T medium style={s.greeting}>{hello}, {profile.name.split(' ')[0] || 'Атлет'}!</T></Animated.View>
 
-          <Animated.View entering={reduceMotion ? undefined : enter(1)} style={{ marginTop: 4, marginBottom: 4 }}>
-            <T numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: w * (profile.name.length > 8 ? 0.085 : 0.12), lineHeight: w * 0.15 }}>Привет, {profile.name}!</T>
-            <T style={{ color: c.muted, fontSize: 17 }}>Готов стать сильнее сегодня?</T>
-          </Animated.View>
-
-          <Animated.View entering={reduceMotion ? undefined : enter(2)}>
-            <Press label="Открыть дневник питания" onPress={() => router.push('/nutrition')}>
-              <Glass style={[s.card, { marginRight: w < 350 ? 0 : Math.round((w - 36) * 0.22) }]}>
-                <View style={s.between}>
-                  <T medium>Питание</T>
-                  <T style={{ fontSize: 13, color: c.muted }}>Сегодня</T>
+        <Animated.View entering={enter(1)}>
+          <Press label="Начать тренировку" onPress={start} style={s.hero}>
+            <Image source={require('../../assets/reference/session-card.jpg')} resizeMode="cover" style={s.heroArt} />
+            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+              <Defs><LinearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor="#06080b" stopOpacity={0.95} /><Stop offset="0.48" stopColor="#080b10" stopOpacity={0.65} /><Stop offset="0.93" stopColor="#07090c" stopOpacity={0.02} />
+              </LinearGradient></Defs>
+              <Rect width="100%" height="100%" fill="url(#shade)" />
+            </Svg>
+            <View style={s.heroInfo}>
+              <View style={s.row}><Icon name="calendar" size={14} color="#a9cffa" /><T style={s.heroDate}>{WEEKDAYS[day]}, {date.getDate()} {MONTHS[date.getMonth()]}</T></View>
+              <View>
+                <T style={s.kicker}>СЛЕДУЮЩАЯ ТРЕНИРОВКА</T>
+                <T medium style={s.title}>Full Body</T>
+                <View style={[s.row, { gap: 12, flexWrap: 'wrap' }]}>
+                  <View style={s.fact}><Icon name="dumbbell" size={14} /><T style={s.factText}>{workout.exercises.length} упражнений</T></View>
+                  <View style={s.fact}><Icon name="clock" size={14} /><T style={s.factText}>{workout.minutes} мин</T></View>
+                  <View style={s.fact}><Icon name="repeat" size={14} /><T style={s.factText}>6–10 повт.</T></View>
                 </View>
-                <T style={{ fontSize: 23, marginTop: 14 }}>
-                  {foodStatus === 'loading' ? 'Загружаем дневник…' : foodStatus === 'error' ? 'Не удалось прочитать записи' : foodSummary.entries ? `${Math.round(foodSummary.kcal).toLocaleString('ru-RU')} ккал записано` : 'Дневник пока пуст'}
-                </T>
-                <T style={{ color: c.muted, fontSize: 14, marginTop: 3 }}>
-                  {foodStatus !== 'ready' ? 'Данные берутся из записей на этом устройстве.' : foodSummary.entries ? `Белки ${foodSummary.protein.toFixed(1)} г · углеводы ${foodSummary.carbs.toFixed(1)} г · жиры ${foodSummary.fat.toFixed(1)} г` : 'Здесь появятся калории и нутриенты из твоих записей.'}
-                </T>
-              </Glass>
-            </Press>
-          </Animated.View>
-
-          <Animated.View entering={reduceMotion ? undefined : enter(3)} layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)} onLayout={(e) => setAnchor(e.nativeEvent.layout.y)}>
-            <Glass blur={0} style={[s.card, { backgroundColor: 'rgba(16,16,16,0.2)' }]}>
-              <View style={s.row}><Ionicons name="barbell-outline" size={24} color="#BDBDBB" /><T style={s.label}>{wk.label}</T></View>
-              <T style={{ fontSize: 34, marginTop: 10 }}>{wk.title}</T>
-              <T style={{ color: c.muted }}>{wk.muscles}</T>
-              <View style={[s.between, { marginTop: 14 }]}>
-                <View style={s.row}><Ionicons name="time-outline" size={20} color={c.muted} /><T style={{ color: c.muted }}>{wk.minutes} минут • {wk.exercises.length} упражнений</T></View>
-                <Press label={open ? 'Скрыть упражнения' : 'Показать упражнения'} onPress={() => setOpen(!open)} style={s.round}>
-                  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-                    <Svg width={58} height={58}><Circle cx={29} cy={29} r={27.5} stroke={c.lime} strokeWidth={1.5} strokeDasharray="55 200" strokeLinecap="round" fill="none" /></Svg>
-                  </View>
-                  <Ionicons name={open ? 'arrow-up' : 'arrow-forward'} size={24} color={c.text} />
-                </Press>
               </View>
-              {open && wk.exercises.map((e, i) => (
-                <Animated.View key={e} entering={reduceMotion ? undefined : FadeInDown.delay(i * 50)} exiting={reduceMotion ? undefined : FadeOut.duration(150)} style={s.exercise}><T>{e}</T></Animated.View>
-              ))}
-            </Glass>
-          </Animated.View>
+              <View style={s.start}><Icon name="play" size={15} color="#0c0e12" /><T medium style={{ color: '#0c0e12', fontSize: 14 }}>Начать тренировку</T></View>
+            </View>
+          </Press>
+        </Animated.View>
 
-          <Animated.View entering={reduceMotion ? undefined : enter(4)} layout={reduceMotion ? undefined : LinearTransition.springify().damping(20)}>
-            <Press label="Открыть программу тренировок" onPress={() => router.push('/workouts')}>
-              <Glass style={[s.card, s.row, { gap: 14 }]}>
-                <Ionicons name="barbell-outline" size={27} color={c.text} />
-                <View style={{ flex: 1 }}>
-                  <T medium style={{ fontSize: 17 }}>Твой тренировочный фокус</T>
-                  <T style={{ color: c.muted, fontSize: 13 }}>{GOALS[profile.goal]} · {STATUS[profile.experience]}</T>
-                  <T style={{ color: c.muted, fontSize: 13, marginTop: 3 }}>Открыть план Full Body</T>
-                </View>
-                <Ionicons name="arrow-forward" size={20} color={c.muted} />
-              </Glass>
-            </Press>
-          </Animated.View>
-        </Animated.ScrollView>
+        <Animated.View entering={enter(2)}><MuscleCard width={w} muscles={profile.muscles} onEdit={() => router.push('/onboarding')} /></Animated.View>
 
-        <TabBar current="home" />
-      </View>
-    </BlurTarget.Provider>
+        <Animated.View entering={enter(3)} style={s.block}>
+          <View style={s.between}>
+            <View style={s.row}><Icon name="activity" color="#a9cffa" /><T medium style={s.h2}>Круг недели</T></View>
+            <Press label="Открыть прогресс" onPress={() => router.push('/progress')}><Icon name="arrowUpRight" color="#aeb6bf" /></Press>
+          </View>
+          <View style={[s.between, { justifyContent: 'space-around' }]}>
+            <View style={{ width: 118, height: 118 }}>
+              <Svg width={118} height={118} viewBox="0 0 124 124">
+                {DAYS.map((d, i) => <Circle key={d} cx={62} cy={62} r={57} fill="none" strokeWidth={10} stroke={program.days.includes(i) ? '#a9cefa' : '#30343b'} strokeDasharray={`${arc} ${circle - arc}`} rotation={-90 + (i * 360) / 7} origin="62, 62" />)}
+              </Svg>
+              <View style={s.center}>
+                <T medium style={{ fontSize: 32 }}>{thisWeek.length}<T style={{ fontSize: 20, color: '#aeb5bf' }}> / 3</T></T>
+                <T style={{ fontSize: 12, color: '#adb3bd' }}>тренировок</T>
+              </View>
+            </View>
+            <View style={{ gap: 14 }}>
+              <View><T medium style={s.value}>{volume.toLocaleString('ru-RU')} <T style={s.unit}>кг</T></T><T style={s.caption}>Объём за 7 дней</T></View>
+              <View><T medium style={s.value}>{minutes} <T style={s.unit}>мин</T></T><T style={s.caption}>Время в зале</T></View>
+            </View>
+          </View>
+          <View style={s.between}>
+            {DAYS.map((d, i) => (
+              <View key={d} style={[s.day, i === today && { backgroundColor: 'rgba(255,255,255,0.07)' }]}>
+                <T style={{ fontSize: 12, color: program.days.includes(i) ? '#c8e1ff' : '#818894' }}>{d}</T>
+                {program.days.includes(i) && <View style={s.plan} />}
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        <Animated.View entering={enter(4)} style={s.block}>
+          <View style={s.between}>
+            <View style={s.row}><Icon name="flame" color="#a9cffa" /><T medium style={s.h2}>Питание</T></View>
+            <Press label="Записать приём пищи" onPress={() => router.push('/nutrition')}><Icon name="arrowUpRight" color="#aeb6bf" /></Press>
+          </View>
+          <T medium style={{ fontSize: 36 }}>{Math.round(food.kcal)} <T style={{ fontSize: 14, color: '#b7bdc6' }}>/ {KCAL.toLocaleString('ru-RU')} ккал</T></T>
+          <View style={{ gap: 9 }}>
+            {macros.map(([name, value, max, color]) => (
+              <View key={name}>
+                <View style={s.between}><T style={{ fontSize: 13, color: '#ccd0d7' }}>{name}</T><T style={{ fontSize: 13 }}>{Math.round(value)}<T style={{ fontSize: 13, color: '#9ba3ae' }}> / {max} г</T></T></View>
+                <View style={s.rail}><View style={{ height: '100%', width: `${Math.min(100, (value / max) * 100)}%`, backgroundColor: color }} /></View>
+              </View>
+            ))}
+          </View>
+        </Animated.View>
+
+        <Press label="Подробнее о прогрессе" onPress={() => router.push('/progress')} style={s.link}>
+          <View style={{ flex: 1 }}><T style={{ fontSize: 14 }}>Динамика</T><T style={s.caption}>{history.length} сессий</T></View>
+          <Icon name="chevron" />
+        </Press>
+      </ScrollView>
+      <TabBar current="home" />
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.bg },
-  abs: { position: 'absolute' },
-  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  square: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 3, right: 3, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: '#E7E7E3', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
-  badgeText: { color: '#101010', fontSize: 9, lineHeight: 12, fontFamily: font.medium },
-  card: { padding: 20 },
-  label: { textTransform: 'uppercase', color: '#BDBDBB', fontSize: 13 },
-  round: { width: 58, height: 58, borderRadius: 29, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' },
-  exercise: { paddingTop: 12, marginTop: 12, borderTopWidth: 1, borderColor: c.line },
-  tabWrap: { position: 'absolute', alignSelf: 'center' },
-  tabs: { flexDirection: 'row', paddingVertical: 10 },
-  tab: { alignItems: 'center', gap: 3 },
+  screen: { flex: 1, backgroundColor: '#090a0c' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  mast: { height: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: 'rgba(213,224,240,0.1)', marginBottom: 4 },
+  wordmark: { fontSize: 22, color: '#f7f8fc', letterSpacing: -1, fontStyle: 'italic', fontFamily: 'Jost_500Medium' },
+  circle: { width: 39, height: 39, borderRadius: 20, backgroundColor: '#15171a', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  avatar: { backgroundColor: '#c0cedf' },
+  dot: { position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, backgroundColor: '#aed4ff' },
+  greeting: { fontSize: 27, lineHeight: 34, letterSpacing: -0.9 },
+  hero: { minHeight: 246, borderRadius: 25, borderWidth: 1, borderColor: 'rgba(255,255,255,0.13)', backgroundColor: '#121418', overflow: 'hidden' },
+  heroArt: { position: 'absolute', width: '100%', height: '100%', transform: [{ scaleX: -1 }] },
+  heroInfo: { flex: 1, minHeight: 246, padding: 21, gap: 10, justifyContent: 'space-between', alignItems: 'flex-start' },
+  heroDate: { fontSize: 12, color: '#d4dfec' },
+  kicker: { fontSize: 10.5, letterSpacing: 1.7, color: '#c0d2e7' },
+  title: { fontSize: 42, lineHeight: 48, letterSpacing: -1.8, color: '#fff', marginBottom: 6 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  factText: { fontSize: 12, color: '#dbdee4' },
+  start: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 43, paddingHorizontal: 18, borderRadius: 40, backgroundColor: '#f5f7fa' },
+  block: { borderRadius: 23, borderWidth: 1, borderColor: 'rgba(213,224,240,0.1)', backgroundColor: '#14161a', padding: 18, gap: 14 },
+  h2: { fontSize: 18, color: '#f1f4f8' },
+  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  value: { fontSize: 25, letterSpacing: -0.8 },
+  unit: { fontSize: 14, color: '#b5bbc3' },
+  caption: { fontSize: 12, color: '#a2a7b2' },
+  day: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  plan: { position: 'absolute', bottom: 2, width: 3, height: 3, borderRadius: 2, backgroundColor: '#95bded' },
+  rail: { height: 4, borderRadius: 4, marginTop: 6, backgroundColor: '#30343a', overflow: 'hidden' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.03)' },
 });
